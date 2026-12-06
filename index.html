@@ -118,7 +118,15 @@ input{background:#0d1017;color:var(--ink);border:1px solid var(--line);border-ra
 .stat .v{font-size:15px;font-weight:700}
 .stat .s{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lvl{display:grid;grid-template-columns:34px 1.5fr 1fr 28px;gap:6px;align-items:center;margin-bottom:6px}
-.hold{display:grid;grid-template-columns:1fr 1fr 28px;gap:6px;align-items:center;margin-bottom:6px}
+.chd,.crow{display:grid;grid-template-columns:1fr auto 62px;gap:8px;align-items:center}
+.chd{font-size:11px;color:var(--mute);padding:0 8px 4px}.chd span:nth-child(n+2){text-align:right}
+.crow{width:100%;background:transparent;border:1px solid transparent;border-radius:7px;padding:6px 8px;min-height:34px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.crow:hover{background:#171c28;border-color:var(--line)}.crow.on,.crow.on:hover{background:rgba(247,147,26,.14);border-color:var(--btc);color:var(--ink);font-weight:inherit}
+.crow b{font-size:13px}.crow .cp{font:600 13px "JetBrains Mono",monospace;text-align:right}.crow .cc{font:600 12px "JetBrains Mono",monospace;text-align:right;border-radius:5px;padding:2px 4px}
+.crow .cc.up{background:rgba(38,166,154,.15)}.crow .cc.dn{background:rgba(239,83,80,.15)}
+.lvcard summary{cursor:pointer;list-style:none;font-size:14px;color:var(--mute);font-weight:600}.lvcard summary::-webkit-details-marker{display:none}
+.lvcard .arw{display:inline-block;transition:transform .2s;color:var(--btc)}.lvcard[open] .arw{transform:rotate(90deg)}
+.symtag{font:700 13px "JetBrains Mono",monospace;color:var(--btc);padding:3px 9px;border:1px solid var(--btc);border-radius:6px;margin-right:4px}
 .eye{padding:0;width:34px;font-size:15px;color:var(--mute)}
 .eye.on{background:#c9cfdb;border-color:#c9cfdb;color:#111}
 .x{padding:0;min-height:30px;width:28px;color:var(--mute)}
@@ -204,7 +212,7 @@ select{background:#0d1017;color:var(--ink);border:1px solid var(--line);border-r
       <div class="note">데이터: Hyperliquid 공개 API(블록체인에 기록된 거래). 선물(무기한) 거래이며 레버리지가 섞여 있습니다. 순위는 Hyperliquid 리더보드의 손익(PnL) 기준이고, 리더보드 파일이 약 40MB라 불러오는 데 시간이 걸립니다. 한 번 불러온 주소는 이 브라우저에 저장됩니다. 고수의 거래를 따라 하는 것은 손실 위험이 크며, 이 화면은 참고용입니다.</div>
     </div>
     <div class="card" id="chartCard">
-      <div class="bar" id="tfs">
+      <div class="bar" id="tfs"><span class="symtag" id="symTag">BTC/USDT</span>
         <button data-tf="15m">15분</button><button data-tf="1h">1시간</button><button data-tf="4h">4시간</button>
         <button data-tf="1d" class="on">일봉</button><button data-tf="1w">주봉</button>
         <span style="flex:1"></span>
@@ -227,7 +235,7 @@ select{background:#0d1017;color:var(--ink);border:1px solid var(--line);border-r
         <button data-dact="clear" title="선택한 그림 삭제 (선택 없으면 이 시간봉 전체)">🗑</button>
       </div>
       <div class="cw"><div id="chart"></div><canvas id="dov"></canvas><div class="olg" id="olg"></div><div class="dhint" id="dhint"></div></div>
-      <div class="vhead"><b>거래량</b><button data-vu="btc">BTC 수량</button><button data-vu="usd">USD 거래대금</button><span class="note" style="margin:0 0 0 6px">노란선 = 20봉 평균 · 눈금은 보이는 구간 기준으로 맞춰 극단값은 위가 잘릴 수 있음</span></div>
+      <div class="vhead"><b>거래량</b><button data-vu="btc" id="vuB">BTC 수량</button><button data-vu="usd">USD 거래대금</button><span class="note" style="margin:0 0 0 6px">노란선 = 20봉 평균 · 눈금은 보이는 구간 기준으로 맞춰 극단값은 위가 잘릴 수 있음</span></div>
       <div id="volChart"></div>
       <div class="rhead">
         <b id="rLab">일봉 RSI(14)</b><b class="num" id="rVal">—</b>
@@ -246,7 +254,7 @@ select{background:#0d1017;color:var(--ink);border:1px solid var(--line);border-r
       <div class="note" id="hlNote"></div>
     </div>
     <div class="card" style="margin-top:14px" id="maCard">
-      <h2>MA 분석 — 교차 신호와 장기 추세 이평선</h2>
+      <h2>MA 분석 — <span id="maSym" style="color:var(--btc)">BTC</span> 교차 신호와 장기 추세 이평선</h2>
       <h2 style="margin-top:4px">MA 교차 신호 — 일봉 MA5×MA60 · 주봉 MA5×MA20</h2>
       <div style="overflow-x:auto"><table class="ana" id="xTab"></table></div>
       <h2 style="margin-top:14px">★★★ 이평선 돌파·이탈</h2>
@@ -260,26 +268,20 @@ select{background:#0d1017;color:var(--ink);border:1px solid var(--line);border-r
   <aside class="side">
     <button class="foldbtn" id="foldBtn" title="오른쪽 패널 접기/펴기" aria-label="오른쪽 패널 접기">▶</button>
     <div class="stats" id="stats"></div>
-    <div class="card">
-      <h2>하방 레벨 — 눈 버튼으로 차트에 표시</h2>
-      <div class="lvl hd"><span>표시</span><span>이름</span><span>가격 (USD)</span><span></span></div>
+    <div class="card coins">
+      <h2>코인 시세 <span class="note" style="margin:0">· 누르면 차트로</span></h2>
+      <div class="chd"><span>코인</span><span>현재가 (USDT)</span><span>24시간</span></div>
+      <div id="coinList"></div>
+    </div>
+    <details class="card lvcard" id="lvCard">
+      <summary><span class="arw">▸</span> 하방 레벨 <span class="note" style="margin:0">· 눈 버튼으로 차트에 표시 (BTC 차트)</span></summary>
+      <div class="lvl hd" style="margin-top:10px"><span>표시</span><span>이름</span><span>가격 (USD)</span><span></span></div>
       <div id="lvls"></div>
       <button id="addLvl">+ 레벨 추가</button>
-    </div>
-    <div class="card">
-      <h2>내 매수 기록 → 평단</h2>
-      <div class="hold hd"><span>매수가 (USD)</span><span>수량 (BTC)</span><span></span></div>
-      <div id="holds"></div>
-      <button id="addHold">+ 매수 추가</button>
-      <div class="note" id="avg"></div>
-    </div>
-    <div class="card">
-      <h2>알림</h2>
-      <button id="notif">브라우저 알림 켜기</button>
-      <div class="note">하방 레벨 ±1% 근접, 주봉 RSI가 매집·매도 구간에 들어가면 상단 배너와 알림으로 알려줍니다. 설정은 이 브라우저에 자동 저장됩니다.</div>
-    </div>
-    <div class="card tg">
-      <h2>텔레그램 알림</h2>
+    </details>
+    <details class="card lvcard tg" id="tgCard">
+      <summary><span class="arw">▸</span> 텔레그램 알림 <span class="note" style="margin:0">· 봇 토큰·Chat ID·알림 종류</span></summary>
+      <div style="margin-top:10px"></div>
       <label for="tgTok">봇 토큰</label><input id="tgTok" type="password" placeholder="123456:ABC-..." autocomplete="off">
       <label for="tgChat">Chat ID</label><input id="tgChat" placeholder="예: 123456789" autocomplete="off">
       <div class="chk">
@@ -292,7 +294,7 @@ select{background:#0d1017;color:var(--ink);border:1px solid var(--line);border-r
       </div>
       <div class="bar"><button id="tgTest">테스트 전송</button></div>
       <div class="note" id="tgNote">① 텔레그램에서 @BotFather → /newbot 으로 토큰 발급 ② 만든 봇에게 아무 메시지나 보내기 ③ @userinfobot 에서 내 Chat ID 확인. 이 페이지가 열려 있는 동안만 전송되며, 같은 신호는 한 번만 보냅니다. 토큰은 이 브라우저에만 저장됩니다.</div>
-    </div>
+    </details>
   </aside>
 </div>
 
@@ -353,8 +355,8 @@ function legend(b){
   const i=bars.indexOf(b),pv=i>0?bars[i-1].close:b.open,ch=(b.close/pv-1)*100;
   const d=new Date(b.time*1000),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+(tf==='1d'||tf==='1w'?'':' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'));
   let avg=null;if(i>=19){let s=0;for(let j=i-19;j<=i;j++)s+=bars[j].v;avg=s/20}
-  $('olg').innerHTML=`${ds} &nbsp;시 <b>${fmt(b.open)}</b> 고 <b>${fmt(b.high)}</b> 저 <b>${fmt(b.low)}</b> 종 <b class="${ch>=0?'up':'dn'}">${fmt(b.close)} (${ch>=0?'+':''}${ch.toFixed(2)}%)</b><br>`+
-    `거래량 <b>${fmt(b.v,b.v<100?2:0)} BTC</b> · <b>$${big(b.qv||b.v*b.close)}</b>`+(avg?` &nbsp;<span class="vl">20봉 평균 ${fmt(avg,0)} BTC (${(b.v/avg*100).toFixed(0)}%)</span>`:'');
+  $('olg').innerHTML=`<b style="color:var(--btc)">${SYMB}/USDT</b> &nbsp;${ds} &nbsp;시 <b>${pf(b.open)}</b> 고 <b>${pf(b.high)}</b> 저 <b>${pf(b.low)}</b> 종 <b class="${ch>=0?'up':'dn'}">${pf(b.close)} (${ch>=0?'+':''}${ch.toFixed(2)}%)</b><br>`+
+    `거래량 <b>${big(b.v)} ${SYMB}</b> · <b>$${big(b.qv||b.v*b.close)}</b>`+(avg?` &nbsp;<span class="vl">20봉 평균 ${big(avg)} ${SYMB} (${(b.v/avg*100).toFixed(0)}%)</span>`:'');
 }
 
 const maSeries={};
@@ -393,19 +395,32 @@ chart.subscribeCrosshairMove(p=>xh(chart,p));vc.subscribeCrosshairMove(p=>xh(vc,
 /* ---------- 데이터 ---------- */
 let tf='1d',bars=[],ws=null,lines=[],thLines=[];
 let last=null,open24=null,krwBtc=null,krwUsdt=null,wk=[],dly=[];
+const COINS=['BTC','ETH','SOL','XRP','XLM','UNI','ONDO','MORPHO','LINK','ENA','PYTH'];
+let SYMB=COINS.includes(S.sym)?S.sym:'BTC';
+const SYM=()=>SYMB+'USDT',isBTC=()=>SYMB==='BTC';
+const prec=p=>p>=100?2:p>=1?3:p>=0.1?4:5;
+const pf=n=>n==null||isNaN(n)?'—':n.toLocaleString('en-US',{minimumFractionDigits:n>=1000?0:prec(n),maximumFractionDigits:n>=1000?2:prec(n)});
 const HOSTS=['https://api.binance.com','https://data-api.binance.vision','https://api1.binance.com'];
 async function bget(path){
   for(const h of HOSTS){try{const r=await fetch(h+path);if(r.ok)return r.json()}catch(e){}}
   throw new Error('바이낸스 API 연결 실패');
 }
 const START=1502928000000; // 2017-08-17 바이낸스 BTCUSDT 시작
-async function fetchFull(itv){
+async function fetchFull(itv,sym='BTCUSDT'){
   let out=[],st=START;
   for(let g=0;g<10;g++){
-    const k=await bget(`/api/v3/klines?symbol=BTCUSDT&interval=${itv}&startTime=${st}&limit=1000`);
+    const k=await bget(`/api/v3/klines?symbol=${sym}&interval=${itv}&startTime=${st}&limit=1000`);
     out=out.concat(k);if(k.length<1000)break;st=k.at(-1)[0]+1;
   }
   return out.map(toBar);
+}
+async function fetchBack(sym,itv,total){   // 최신부터 과거로 1000개씩 거슬러 올라가며 받기
+  let out=[],end=null;
+  while(out.length<total){
+    const k=await bget(`/api/v3/klines?symbol=${sym}&interval=${itv}&limit=1000${end?'&endTime='+end:''}`);
+    if(!k.length)break;out=k.map(toBar).concat(out);end=k[0][0]-1;if(k.length<1000)break;
+  }
+  return out;
 }
 const toBar=k=>({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],v:+k[5],qv:+k[7]||0});
 const sma=(a,n)=>{const o=[];let s=0;for(let i=0;i<a.length;i++){s+=a[i].close;if(i>=n)s-=a[i-n].close;if(i>=n-1)o.push({time:a[i].time,value:s/n})}return o};
@@ -503,12 +518,31 @@ function crossPair(b,md){
   return{f,s,state:prev,up:evStats(ev.filter(e=>e.dir>0),b,C,1),dn:evStats(ev.filter(e=>e.dir<0),b,C,-1),
     last:le?{t:b[le.i].time,dir:le.dir,i:le.i}:null,ev:ev.map(e=>({t:b[e.i].time,dir:e.dir})),len:b.length};
 }
+/* 코인별 분석: BTC는 기존 데이터, 다른 코인은 그 코인의 일봉·주봉으로 따로 계산 */
+const CANA={};
+function curAna(){
+  if(isBTC())return{A:ANA,X:XANA,px:last};
+  const c=CANA[SYMB];if(!c)return null;
+  return{A:{d:c.d,w:c.w},X:{d:c.xd,w:c.xw},px:(CP[SYMB]&&CP[SYMB].c)||c.px};
+}
+async function coinAna(sym){
+  if(sym==='BTC')return;const c=CANA[sym];
+  if(c&&Date.now()-c.t<30*60*1000){if(sym===SYMB){renderX();renderAna();drawMarkers()}return}
+  try{
+    const[d,w]=await Promise.all([fetchFull('1d',sym+'USDT'),fetchFull('1w',sym+'USDT')]);
+    const dc=d.slice(0,-1),wc=w.slice(0,-1);
+    CANA[sym]={d:dc.length>60?analyze(dc,'d'):null,w:wc.length>60?analyze(wc,'w'):null,
+      xd:dc.length>70?crossPair(dc,'d'):null,xw:wc.length>30?crossPair(wc,'w'):null,px:d.length?d.at(-1).close:null,t:Date.now()};
+  }catch(e){CANA[sym]={d:null,w:null,xd:null,xw:null,px:null,t:Date.now()-29*60*1000}}
+  if(sym===SYMB){renderX();renderAna();drawMarkers()}
+}
 function renderX(){
+  const src=curAna();
   $('xTab').innerHTML=`<tr><th>교차</th><th>현재 상태</th><th>최근 교차</th><th>▲상승 교차 → 장기<br><small>횟수 · 적중률 · 평균</small></th><th>▼하락 교차 → 장기<br><small>횟수 · 적중률 · 평균</small></th></tr>`+
-  ['d','w'].map(md=>{const X=XANA[md],C=CONF[md];
-    if(!X)return`<tr><td>${C.nm} MA${XP[md].f}×MA${XP[md].s}</td><td colspan="4" class="note" style="text-align:left">데이터 불러오는 중…</td></tr>`;
+  ['d','w'].map(md=>{const X=src?src.X[md]:null,C=CONF[md];
+    if(!X)return`<tr><td>${SYMB} ${C.nm} MA${XP[md].f}×MA${XP[md].s}</td><td colspan="4" class="note" style="text-align:left">${src?'상장 기간이 짧아 데이터 부족':'데이터 불러오는 중…'}</td></tr>`;
     const c=(st,dir)=>{const L=st.hz[1],S0=st.hz[0];return`<td>${st.n}회 · <b class="${dir>0?'up':'dn'}">${L.hit==null?'—':Math.round(L.hit*100)+'%'}</b> · ${pct(L.avg)}<small>${C.hl[1]} 후 · ${C.hl[0]} ${S0.hit==null?'—':Math.round(S0.hit*100)+'%'} · 지속 ${st.med??'—'}${md==='d'?'일':'주'}</small></td>`};
-    return`<tr><td><b>${C.nm} MA${X.f}×MA${X.s}</b></td>
+    return`<tr><td><b>${SYMB} ${C.nm} MA${X.f}×MA${X.s}</b></td>
       <td class="${X.state>0?'up':'dn'}">${X.state>0?'▲ 상승 (MA'+X.f+' 위)':'▼ 하락 (MA'+X.f+' 아래)'}</td>
       <td>${X.last?`<span class="${X.last.dir>0?'up':'dn'}">${X.last.dir>0?'▲ 상승':'▼ 하락'}</span><small>${dstr(X.last.t)}</small>`:'—'}</td>
       ${c(X.up,1)}${c(X.dn,-1)}</tr>`}).join('');
@@ -542,19 +576,20 @@ function verdict(r){
   return r.gu||r.gd?'휩쏘 잦음':'표본 부족';
 }
 function renderAna(){
-  const md=S.ana,A=ANA[md],C=CONF[md];
+  const md=S.ana,src=curAna(),A=src?src.A[md]:null,C=CONF[md],last=src?src.px:null;
+  $('maSym').textContent=SYMB;
   document.querySelectorAll('[data-ana]').forEach(x=>x.classList.toggle('on',x.dataset.ana===md));
   $('anaRule').textContent=`돌파 확정: ${C.k}${md==='d'?'일':'주'} 연속 종가 · 장기 = ${C.hl[1]} 후`;
-  if(!A){$('anaSum').textContent='데이터 분석 중…';$('anaTab').innerHTML='';return}
+  if(!A){$('anaSum').textContent=src?`${SYMB} ${C.nm}: 상장 기간이 짧아 분석할 데이터가 부족합니다.`:`${SYMB} 데이터 분석 중…`;$('anaTab').innerHTML='';return}
   const mk=S.mk[md]||(S.mk[md]={});
   const cell=(s,dir)=>{const L=s.hz[1],Sh=s.hz[0];
     return `<td>${s.n}회 · <b class="${dir>0?'up':'dn'}">${L.hit==null?'—':Math.round(L.hit*100)+'%'}</b> · ${pct(L.avg)}<small>${C.hl[0]} ${Sh.hit==null?'—':Math.round(Sh.hit*100)+'%'} ${pct(Sh.avg)} · 지속 ${s.med??'—'}${md==='d'?'일':'주'}</small></td>`};
   $('anaTab').innerHTML=`<tr><th>MA</th><th>현재</th><th>최근 확정 신호</th><th>상향 돌파 → ${C.hl[1]} 후<br><small>횟수 · 적중률 · 평균</small></th><th></th><th>하향 이탈 → ${C.hl[1]} 후<br><small>횟수 · 적중률 · 평균</small></th><th></th><th>판정</th><th>차트</th></tr>`+
-    (A.some(r=>!r.na&&Math.max(r.gu,r.gd)>=3)?'':`<tr><td colspan="9" class="note" style="text-align:left">${C.nm}에서 ★★★ 기준을 넘는 MA가 없습니다.</td></tr>`)+
+    (A.some(r=>!r.na&&Math.max(r.gu,r.gd)>=3)?'':`<tr><td colspan="9" class="note" style="text-align:left">${SYMB} ${C.nm}에서 ★★★ 기준을 넘는 MA가 없습니다.</td></tr>`)+
     A.filter(r=>!r.na&&Math.max(r.gu,r.gd)>=3).map(r=>{
       const gap=last&&r.ma?last/r.ma-1:null;
       return `<tr class="${Math.max(r.gu,r.gd)>=3?'g3':''}"><td><b>MA${r.n}</b></td>
-        <td class="${gap>=0?'up':'dn'}">${gap==null?'—':(gap>=0?'위 ':'아래 ')+pct(gap,1)}<small>$${fmt(r.ma)}</small></td>
+        <td class="${gap>=0?'up':'dn'}">${gap==null?'—':(gap>=0?'위 ':'아래 ')+pct(gap,1)}<small>$${pf(r.ma)}</small></td>
         <td>${r.last?`<span class="${r.last.dir>0?'up':'dn'}">${r.last.dir>0?'↑ 돌파':'↓ 이탈'}</span><small>${dstr(r.last.t)}</small>`:'—'}</td>
         ${cell(r.up,1)}<td>${stars(r.gu)}</td>${cell(r.dn,-1)}<td>${stars(r.gd)}</td>
         <td style="text-align:left">${verdict(r)}</td>
@@ -564,7 +599,7 @@ function renderAna(){
   const above=good.filter(r=>last>r.ma),below=good.filter(r=>last<=r.ma);
   const best=(k,dir)=>A.filter(r=>!r.na&&r[k]>=3).sort((a,c)=>(c[dir].hz[1].hit-a[dir].hz[1].hit)||Math.abs(c[dir].hz[1].avg)-Math.abs(a[dir].hz[1].avg))[0];
   const bu=best('gu','up'),bd=best('gd','dn');
-  let t=good.length?`${C.nm} 신뢰도 높은(★★★) MA ${good.length}개 중 <b class="up">${above.length}개 위</b>, <b class="dn">${below.length}개 아래</b>. `:`${C.nm}에서 ★★★ 기준을 넘는 MA가 없습니다. `;
+  let t=good.length?`${SYMB} ${C.nm} 신뢰도 높은(★★★) MA ${good.length}개 중 <b class="up">${above.length}개 위</b>, <b class="dn">${below.length}개 아래</b>. `:`${SYMB} ${C.nm}에서 ★★★ 기준을 넘는 MA가 없습니다. `;
   if(bu)t+=`가장 믿을 만한 상승 신호: <b>MA${bu.n} 돌파</b> (${C.hl[1]} 후 상승 ${Math.round(bu.up.hz[1].hit*100)}%, 평균 ${pct(bu.up.hz[1].avg)}). `;
   if(bd)t+=`하락 신호: <b>MA${bd.n} 이탈</b> (${C.hl[1]} 후 하락 ${Math.round(bd.dn.hz[1].hit*100)}%, 평균 ${pct(bd.dn.hz[1].avg)}).`;
   $('anaSum').innerHTML=t;
@@ -635,7 +670,7 @@ function drawRsi(){
   thLines.forEach(x=>rLine.removePriceLine(x));
   thLines=[rLine.createPriceLine({price:b,color:'#26a69a',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:''}),
            rLine.createPriceLine({price:sl,color:'#ef5350',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:''})];
-  $('rLab').textContent=({'15m':'15분','1h':'1시간','4h':'4시간','1d':'일봉','1w':'주봉'})[tf]+' RSI(14)';
+  $('rLab').textContent=(isBTC()?'':SYMB+' ')+({'15m':'15분','1h':'1시간','4h':'4시간','1d':'일봉','1w':'주봉'})[tf]+' RSI(14)';
   const v=rs.at(-1)?.value;$('rVal').textContent=v==null?'—':v.toFixed(1);$('rVal').style.color=v==null?'':v<=b?'#26a69a':v>=sl?'#ef5350':'';
   drawMarkers(rs);
 }
@@ -647,17 +682,18 @@ function drawMarkers(rs){
     if(v>=sl&&p<sl)m.push({time:t,position:'aboveBar',color:'#ef5350',shape:'arrowDown',text:'매도'});
   }
   const md=maMode();
-  if(md!=='s'&&ANA[md]){const have=new Set(bars.map(x=>x.time));
-    ANA[md].forEach(r=>{if(r.na||!(S.mk[md]||{})[r.n])return;
+  const SRC=curAna();
+  if(md!=='s'&&SRC&&SRC.A[md]){const have=new Set(bars.map(x=>x.time));
+    SRC.A[md].forEach(r=>{if(r.na||!(S.mk[md]||{})[r.n])return;
       r.ev.forEach(e=>{if(have.has(e.t))m.push(e.dir>0?{time:e.t,position:'belowBar',color:'#00e676',shape:'arrowUp',text:'MA'+r.n+'↑'}:{time:e.t,position:'aboveBar',color:'#ff1744',shape:'arrowDown',text:'MA'+r.n+'↓'})})})}
-  if(S.xs&&md!=='s'&&XANA[md]){const have=new Set(bars.map(x=>x.time));
-    XANA[md].ev.forEach(e=>{if(have.has(e.t))m.push(e.dir>0?{time:e.t,position:'belowBar',color:'#00e676',shape:'arrowUp',text:'상승'}:{time:e.t,position:'aboveBar',color:'#ff5252',shape:'arrowDown',text:'하락'})})}
+  if(S.xs&&md!=='s'&&SRC&&SRC.X[md]){const have=new Set(bars.map(x=>x.time));
+    SRC.X[md].ev.forEach(e=>{if(have.has(e.t))m.push(e.dir>0?{time:e.t,position:'belowBar',color:'#00e676',shape:'arrowUp',text:'상승'}:{time:e.t,position:'aboveBar',color:'#ff5252',shape:'arrowDown',text:'하락'})})}
   if(window.DR)DR.markers().forEach(x=>m.push(x));
   m.sort((a,c)=>a.time-c.time);candle.setMarkers(m);
 }
 function drawHL(){
   fit=fitHL();
-  BANDS.forEach(B=>hlSeries[B.k].setData(S.hl&&fit?bars.filter(x=>x.time>=fit.from).map(x=>({time:x.time,value:bandAt(B.k,x.time)})):[]));
+  BANDS.forEach(B=>hlSeries[B.k].setData(S.hl&&fit&&isBTC()?bars.filter(x=>x.time>=fit.from).map(x=>({time:x.time,value:bandAt(B.k,x.time)})):[]));
   hlInfo();
 }
 function hlInfo(){
@@ -677,7 +713,7 @@ function hlInfo(){
 function drawLines(){
   lines.forEach(l=>candle.removePriceLine(l));lines=[];
   const add=(price,color,title,style,w)=>lines.push(candle.createPriceLine({price,color,lineWidth:w,lineStyle:style,axisLabelVisible:true,title}));
-  S.lvls.forEach(l=>{if(l.on)add(+l.p,'#c9cfdb',l.n,2,1)});
+  if(isBTC())S.lvls.forEach(l=>{if(l.on)add(+l.p,'#c9cfdb',l.n,2,1)});
   const a=avgCost();if(a)add(a.avg,'#ffffff','내 평단',3,2);
 }
 
@@ -685,21 +721,42 @@ async function load(){
   $('status').textContent='데이터 불러오는 중…';maBar();
   try{
     const myTf=tf;
-    const nb=tf==='1d'?await fetchFull('1d'):(await bget(`/api/v3/klines?symbol=BTCUSDT&interval=${tf}&limit=1000`)).map(toBar);
-    if(myTf!==tf)return;
+    const mySym=SYMB;
+    const nb=tf==='1d'||tf==='1w'?await fetchFull(tf,SYM()):await fetchBack(SYM(),tf,tf==='15m'?4000:3000);
+    hist.done=tf==='1d'||tf==='1w';hist.busy=false;
+    if(myTf!==tf||mySym!==SYMB)return;
+    {const pr=prec(nb.at(-1).close);candle.applyOptions({priceFormat:{type:'price',precision:pr,minMove:1/10**pr}})}
     bars=nb;chart.priceScale('right').applyOptions({mode:tf==='1w'||tf==='1d'?1:0});drawSeries();drawLines();if(window.DR)DR.redraw();
     const n=bars.length,show=tf==='1w'||tf==='1d'?n:Math.min(n,300);
     chart.timeScale().setVisibleLogicalRange({from:n-show,to:n+4});
-    last=bars.at(-1).close;stream();render();
+    if(isBTC())last=bars.at(-1).close;stream();render();symUI();
   }catch(e){$('status').innerHTML='<span class="err">'+esc(e.message)+' — 네트워크/VPN 확인</span>'}
 }
+/* 왼쪽 끝까지 스크롤하면 더 오래된 봉을 이어 붙임 (15분·1시간·4시간) */
+const hist={busy:false,done:false};
+async function loadOlder(){
+  if(hist.busy||hist.done||!bars.length)return;hist.busy=true;const mySym=SYMB,myTf=tf;
+  $('status').textContent='과거 데이터 불러오는 중…';
+  try{
+    const first=bars[0].time,k=await bget(`/api/v3/klines?symbol=${SYM()}&interval=${tf}&limit=1000&endTime=${first*1000-1}`);
+    if(mySym!==SYMB||myTf!==tf)return;
+    const older=k.map(toBar).filter(b=>b.time<first);
+    if(!older.length){hist.done=true;$('status').textContent='상장 이후 전체 데이터 표시 중';return}
+    const r=chart.timeScale().getVisibleLogicalRange();
+    bars=older.concat(bars);drawSeries();drawLines();
+    if(r)chart.timeScale().setVisibleLogicalRange({from:r.from+older.length,to:r.to+older.length});
+    $('status').textContent=`과거 ${older.length}봉 추가 (총 ${bars.length}봉)`;
+  }catch(e){}finally{hist.busy=false}
+}
+chart.timeScale().subscribeVisibleLogicalRangeChange(r=>{if(r&&r.from<40)loadOlder()});
+
 let _rt=0;
 function stream(){
   if(ws){ws.onclose=null;ws.close()}
-  const myTf=tf;
-  ws=new WebSocket(`wss://stream.binance.com:9443/stream?streams=btcusdt@kline_${tf}/btcusdt@ticker/btcusdt@aggTrade`);
+  const myTf=tf,mySym=SYMB;
+  ws=new WebSocket(`wss://stream.binance.com:9443/stream?streams=${SYM().toLowerCase()}@kline_${tf}/btcusdt@ticker/btcusdt@aggTrade`);
   ws.onopen=()=>{$('dot').classList.add('on');$('status').textContent='바이낸스 실시간 연결됨'};
-  ws.onclose=()=>{$('dot').classList.remove('on');setTimeout(()=>{if(tf===myTf)stream()},5000)};
+  ws.onclose=()=>{$('dot').classList.remove('on');setTimeout(()=>{if(tf===myTf&&SYMB===mySym)stream()},5000)};
   ws.onmessage=ev=>{
     const d=JSON.parse(ev.data).data;
     if(d.e==='kline'){
@@ -735,10 +792,7 @@ async function longTerm(){
 }
 const wma200=()=>wk.length>=200?wk.slice(-200).reduce((s,b)=>s+b.close,0)/200:null;
 const ath=()=>wk.length?Math.max(...wk.map(b=>b.high)):null;
-function avgCost(){
-  const h=S.holds.filter(x=>+x.p>0&&+x.q>0);if(!h.length)return null;
-  const q=h.reduce((s,x)=>s+ +x.q,0),c=h.reduce((s,x)=>s+x.p*x.q,0);return{avg:c/q,q,c};
-}
+function avgCost(){return null}   // 매수 기록 기능 삭제
 
 /* ---------- 렌더 ---------- */
 let lastAlert='';
@@ -753,7 +807,7 @@ function render(){
   const w2=wma200(),A=ath(),rd=lastRsi(dly),rw=lastRsi(wk),ac=avgCost();
   const st=[
     ['김치 프리미엄',kp==null?'—':(kp>=0?'+':'')+kp.toFixed(2)+'%','업비트 vs 바이낸스'],
-    ['내 평단',ac?'$'+fmt(ac.avg):'—',ac?((last/ac.avg-1)*100).toFixed(1)+'% · '+fmt(ac.q,4)+' BTC':'매수 기록 없음'],
+    ['BTC 24시간',open24?((last/open24-1)*100>=0?'+':'')+((last/open24-1)*100).toFixed(2)+'%':'—',open24?'24h 시가 $'+fmt(open24):''],
     ['200주 이평',w2?'$'+fmt(w2):'—',w2?'현재가 '+((last/w2-1)*100>=0?'+':'')+((last/w2-1)*100).toFixed(1)+'%':''],
     ['고점 대비',A?((last/A-1)*100).toFixed(1)+'%':'—',A?'ATH $'+fmt(A):''],
     ['일봉 RSI(14)',rd==null?'—':rd.toFixed(1),zone(rd)],
@@ -768,7 +822,6 @@ function render(){
   else if(rw!=null)bd.push(`<span class="ab neu">주봉 RSI ${rw.toFixed(1)} · 중립</span>`);
   S.lvls.forEach(l=>{if(Math.abs(last/l.p-1)<.01){msg=(msg?msg+' · ':'')+`⚠ ${l.n} $${fmt(+l.p)} ±1% 근접`;bd.push(`<span class="ab warn">⚠ ${esc(l.n)} ±1%</span>`)}});
   $('abadge').innerHTML=bd.join('');
-  if(msg&&msg!==lastAlert&&'Notification'in window&&Notification.permission==='granted'){try{new Notification('BTC RADAR',{body:msg+' · 현재 $'+fmt(last)})}catch(e){}}
   lastAlert=msg;
 }
 function renderEditors(){
@@ -777,11 +830,6 @@ function renderEditors(){
     <input data-k="lvls" data-i="${i}" data-f="n" value="${esc(l.n)}" aria-label="레벨 이름">
     <input data-k="lvls" data-i="${i}" data-f="p" type="number" value="${+l.p}" aria-label="가격">
     <button class="x" data-del="lvls" data-i="${i}" aria-label="삭제">✕</button></div>`).join('');
-  $('holds').innerHTML=S.holds.map((h,i)=>`<div class="hold">
-    <input data-k="holds" data-i="${i}" data-f="p" type="number" value="${+h.p||''}" aria-label="매수가">
-    <input data-k="holds" data-i="${i}" data-f="q" type="number" step="0.0001" value="${+h.q||''}" aria-label="수량">
-    <button class="x" data-del="holds" data-i="${i}" aria-label="삭제">✕</button></div>`).join('');
-  const a=avgCost();$('avg').textContent=a?`총 ${fmt(a.q,4)} BTC · 투입 $${fmt(a.c)} · 평단 $${fmt(a.avg)}`:'매수가와 수량을 입력하면 평단선이 차트에 표시됩니다.';
 }
 
 const LAND_B64='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+//8/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+P////8HAAAA8P//////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+//////8HAAA+/P///z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP7//////wf4////////////D/AfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD//////wf8////////////+/9/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/sP/////f/D///////////////8BAAAAAAAAAAAAAAAAAADgPQAAAAAAAAAAAAD+DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA//8B/P//D/7//////////////wcAAAAAAAAAAPj/HwAAAADgAwAAAAAAAAAAAAD/PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///7////AOD//////////////wcAAAAAAADAxw//HwAAAAAAAAAAAAAAAAAAAAD8/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAA4P/P//8AAPz//////////////wMAAAAAAADA//8AAAAAAAAAAAAAAAAAAAAAAADw/zgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgH948P/8//8A+P///////////////wEAAAAAAACA//8AAAAAAAAAAAAAAAAAAAAAAAAAAP4DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPj4AQ78///A/////////////////wEAAAAAAAAA/j88AAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAPAACADwDn/w8A/v///////////////wEAAAAAAAAA4A/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfwAAAAAAAAD//wEA4P///////////////wMAAAAAAAAA8AcAAAAAAAAAAAAAAAAAAAAAAAAAAPAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgfwAgAADA/+H//w8A+P//////////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAPABAAAAAAAAAPw/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4Ax/wAPgf4AMAwAAAwP//////////////fwAAAAAAAAAAAAAAAAAAAAAAAAAA/P8AAAAAAAAA8P///wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP/hD/gfwB8ADgAAAAAA/v///////////wEAAAAAAAAAAAAAAAAAAAAAAADg/wEAAAAAAAD+/////w8AAAAAAPj/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4P//D8CPj////wAAAAAA+P///////////wEAAAAAAAAAAAAAAAAAAAAAAAD+BwAAAAAAAP7//////wcAAAAAAPz/8wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAHAAAAD/7//wAAAAAA4P///////////wAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAAA4P//////fwAAAAAAAOAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAMD/AAAAAAAAAAAAAAAAAAAAwP//////////PwAAAAAAAAAAAAAAAAAAAAAAAMAfAAAAAAAA4P//////BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//wAAAIAA/gcIgAAAAAAAAP//////////fwAAAAAAAAAAAAAAAAAAAAAAAPgHAAAAAAD4/////////wMAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAID/fwIAeOAf/8HHnz8AAAAAAP7/////////AQAAAAAAAAAAAAAAAAAAAAAAAPgDAAAAAAD+//////////8/wP8AAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD/5/cYH7g/P/DvfwAAAAAAAPz/////////BwAAAAAAAAAAAAAAAAAAAAAAAP4AAAD8YQD+//////////////8DAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOD/+f9/P+B/DvD/f/4BAAAAAPz///////9/AAAAAAAAAAAAAAAAAAAAAAAAAH4AAAD8Q/j8//////////////8DAID//wMAAAAAAAAAAAAAAAAAAAAAAAAAAOB//P9/PwB/DvD///8PAAAAAP7/////////BwAAAAAAAAAAAAAAAAAAAAAAgH8AAAD/cP////////////////8DAYD//w8AAAAAAAAAHwAAAADAAAAAAAAAAAA+gP//fwCAP/D/////AQAAAMD////////fDwAAAAAAAAAAAAAAAAAAAAAAAPwBAMD/+P7///////////////+H/////38AAAAAAADAAAAAAAD+9wAAAAAAAAAA8P///wGA/+D/////DwAAADj///////8/DwAAAAAAAAAAAAAA/w8AAAAAAPAHAOD/8f//////////////////////////PwAAAAAAAAAAAPD///8AAAAAAAMAAOD//w+A/wH8/////wAAAPj///////8HAAAAAAAAAAAAAADA/x8AAAAAAAAAAMD/8////////////////////////////wAAAAAAAAAAAPz/////HwAA/0ccwP///z88fgDgIeD//wEAAPj9////////AQAAAAAAAAAAAMD//78BAAAAAAAABsD/+f//////////////////////////fwAA8P8BAAAAAP7//////wf/////A/3//wf++AfgH4D//wMAAAD8//////8/AAAAAAAAAAAAAPD///8fAAAAAAAA/gP/8f//////////////////////////////4f8/AQAA+P///////////////+MfCAAA+HfgPwD/fwAAAAD+//////8DAAAAAAAAAAAAAPz/////BwAAABgg/B/8w///////////////////////////////9///HwAA+P///////////////weAPwD4+P/wDwDw/wMAAMD//////x8AAAAAAAAAAAAAgP//////PwAPwMf////+5///////////////////////////////////fwAAgP///////////////w8f/4/////4H8DD/38AAOD/////PwAAAAAAAAAAAAAA4P///////wE//P//////w////////////////////////////////////wMAAP//////////////////////////H8CB//8AAPD/////HwAAAAAAAAAAAAAA8P///////wMH////////8f////////////////////////////////////sBAPj/////////////////////////BwDg//8PAOD/////DwAAAAAAAAAAAAAA+P///////wPO////////8P////////////////////////////////////8H8PH///////////////////////8PAADw//gPAOD/////AQAADsAHAAAAAAAA/P////8P/Hj//////////v///////////////////////////////////P8H//////////////////////////8HAADw/+ADAMD///8PAAAA//8HAAAAAAAA//8f/v8/AP7/////////////////////////////////////////////AX8A/P/////////////////////////zAPD//4EBAID///8AAAAA8P8PAAAAAACA//8H+P8/AP//////////////////////////////////////////////AHwA+N/////////////////////////xB/j//w8AAAD//38AAAAA/v8HAAAAAADA//8H/v8/Hv7///////////////////////////////////////////9/AAAAAMD////////////////////////4HxDg/z8AAAD//38AAAAA8P8BAAAAAADw//+D//9//P////////////////////////////////////////////8PAAAAAMD//////////////////////wf8+AAA/z8AAAD+/z8AAAAAwB8AAAAAAAD8///g//////////////////////////////////////////////////8fAAB4APj//////////////////////wcgAAAA/3wAAAD8/x8AAAAAAAAAAAAAAAD//z/4//////////////////////////////////////////////////8/AAAAwP///////////////////////wAADgAA+CMAAAD4/wcAAAAAAAAAAAAAAOD//w/8//////////////////////////////////////////////////9/AAAA4P//////////////////////PwAAA/EZgAcAAADw/wcAAAAAAAAAAAAAAPj//wf4/////////////////////////////////////////////z/+//8BAAAA8P//////////////////////HwAAAPH/AAAAAADg/wcAAAAAAAAAAAAAAPz//wf4////////////////////////////////////////////vx///x8AAAAA4P//////////////////////DwAAAPD/AQAAAADA/wMAAAAAAAAAAAAAAPz//wP4////////////////////////////////////////////gY///wMAAAAA4P////74////////////////BwAAAPD/HwAAAAAA8AMAAAAAAAAAAAAAAPz//wf4//////////////////////////////////////////9/AMH/fwAAAAAAnP//f/7A////////////////BwAAAOD/HwAAAAAAwAEAAAAAAAAAAAAAAPz//x/gB/7///////////////////////////////////////8/APj/GAAAAAAAAPD/Px8AwP//////////////BwAAAOD/H+AAAAAAAAAAAAAAAAAAAAAAAPj//x8AAP7///////////////////////////////////////8PAHwCAAAAAAAAAPD/DwIAAP7/////////////BwAAAPD/H/ABAAAAAAAAAAAAAAAAAAAAAPjv/w+A////////////////////////////////////////wYM/AD8AAAAAAAAAADDeHwAAAPj/////////////PwAAAPj/f/ADAAAAAAAAAAAAAAAAAAAAAPjD/wOA//////////////////////////////////////8HAAAAgB8AAAAAAAAAAADgDwAAAMD/////////////PwAAAOD///8HAAAAAAAAAAAAAAAAAOABAOCA/wEA/v////////////////////////////////////8DAAAA4A8AAAAAAAAAAADgcQAAAADw////////////fwAAAMD///8PAAAAAAAAAAAAAAAAAPAAAACA/wEA/v////////////////////////////////////8AAAAA/B8AAAAAAAAAAAB4OAAAAADg////////////fwQAAID///8fAAAAAAAAAAAAAAAAAPAPAAAY/wE4/////////////////////////////////////z8AAAAA/j8AAAAAAAAAAAAeAAAAAADA/////////////z8AAID///8fAAAAAAAAAAAAAAAAAPAHAAAf/gH8/////////////////////////////////////x8AAAAA/z8AAAAAAAAAAIAHAAAAAAAA//////////////8BAMD///8fAAAAAAAAAAAAAAAAAOADAAA//gD8/////////////////////////////////////wcAAACA/z8AAAAAAAAAAPADAAAAAAAA//////////////8PAMD///9/AAAAAAAAAAAAAAAAAOAPAADPHQD8/////////////////////////////////////wMAAACA/w8AAAAAAAAAABwAAAAAAAAA/v//////////////AfD/////AQAAAAAAAAAAAAAAAMAfAACOAQD4/////////////////////////////////////wAAAACA/wcAAAAAAAAAgAMAAAAAAAAA+P//////////////B/7/////HwAAAAAAAAAAAAAAAI8/AAAOAAz/////////////////////////////////////PwAAAACA/w8AAAAAAAAAAAAAAAAAAAAA+P//////////////B/7/////PwAAAAAAAAAAAAAAwA98AAA+g////////////////////////////////////////wMAAACA/wEAAAAAAAAAAAAAAAAAAADA4P//////////////B/z/////PwAAAAAAAAAAAAAA4A/8AAD+//////////////////////////////////////////8hAAAA/wAAAAAAAAAAAAAAAAAAAADAwP//////////////D/z//////wAAAAAAAAAAAAAA4I//APz///////////////////////////////////////////87AAAA/wAAAAAAAAAAAAAAAAAAAACAwP//////////////D/j//////wEAAAAAAAAAAAAA4If/B/7///////////////////////////////////////////9/AAAAHwAAAAAAAAAAAAAAAAAAAAAAAP//////////////H/z//////wEAAAAAAAAAAAAA4IP/B/////////////////////////////////////////////8/AAAAHgAAAAAAAAAAAAAAAAAAAAAAAP//////////////P/z/////fwAAAAAAAAAAAAAAYMD/A/////////////////////////////////////////////87AAAADgAAAAAAAAAAAAAAAAAAAAAAAP7/////////////////////zwEAAAAAAAAAAAAAAAD/x/////////////////////////////////////////////9xAAAAAgAAAAAAAAAAAAAAAAAAAAAAAPz/////////////////////4QAAAAAAAAAAAAAAAMA/+P////////////////////////////////////////////9xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///////////////////w/+YAAAAAAAAAAAAAAAAGAB+P/////////////////////////////////////////////xAAAAAAAAAAAAAAAAAAAAAAAAAAAAALz//////////////////4MD8AEAAAAAAAAAAAAAAAAA///////////////////////////////////////////////xAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHD+/////////////////wAM+B8AAAAAAAAAAAAAAADw//////////////////////////////////////////////+xAQAAAAAAAAAAAAAAAAAAAAAAAAAAAOD5////////////////P/4A/B8AAAAAAAAAAAAAAADn//////////////////////////////////////////////8wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAID4////////////////nz8A/D8AAAAAAAAAAAAAAID///////////////////////////////////////////////8QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAID7////////////////7z8A/j8AAAAAAAAAAAAAAAD+/////////////////////////////////////////////38QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////////9z8AADIAAAAAAAAAAAAAAAD4/////////////////////////////////////////////z8wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////////8AADAAAAAAAAAAAAAAAADw////////////8///H/z//////////////////////////x9wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////////////39OAAAAAAAAAAAAAAAAAADg/////////x8+8P//A/z//////////////////////////w8QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAAAAAAAAAAAAAADA/////////w84+P//Afz//////////////////////////wcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////////////48/AAAAAAAAAAAAAAAAAADg////+f///wf+//9/gP///////////////////////////wMQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////////////+MDAAAAAAAAAAAAAAAAAADg////wf///wM4+P8/gP///////////////////////////wE4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////////f3AAAAAAAAAAAAAAAAAAAADg///9wf///wEA4P8/4P///////////////////////////wB4BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////////DzAAAAAAAAAAAAAAAAAAAADg///gg////wEAgP9/wP//////////////////////////fwD4BwAAAAAAAAAAAAAAAAAAAAAAAAAAAID/////////////////BwAAAAAAAAAAAAAAAAAAwP///xjgB/z//wAAAP9/gP//////////////////////////HgD+BwAAAAAAAAAAAAAAAAAAAAAAAAAAAID/////////////////AwAAAAAAAAAAAAAAAAAAwP//PwDkD/D//wAAAPh/AP7///////////////////////9/AAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAID/////////////////AwAAAAAAAAAAAAAAAAAAwP//PwCGH8D//wAAAPj/AP7///////////////////////8/AABnAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////////DwAAAAAAAAAAAAAAAAAAwP//PwAG/4D//wD+APj/AfL///////////////////////8PAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////9/AAAAAAAAAAAAAAAAAAAAwP//DwAA/IH//4P/A/z/A+D///////////////////////8HAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAID///////////////8/AAAAAAAAAAAAAAAAAAAAwP//AQAH8If/cPz/////B/T/////////////////////8/8HAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAID///////////////8PAAAAAAAAAAAAAAAAAAAAwP//AAAOwJHfwf//////H/z/////////////////////8P8BAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8PAAAAAAAAAAAAAAAAAAAAwP//AAAGgAE/4P//////B/j///////////////////9/eH4AAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////8FAAAAAAAAAAAAAAAAAAAA4P//AAAGAAN+4P//////B/z///////////////////8/GHgAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+//////////////8DAAAAAAAAAAAAAAAAAAAA4P//AAAAAAE+4P//////A/D///////////////////8HAPwAAIAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8/////////////38DAAAAAAAAAAAAAAAAAAAAwP9/AAAAgAH84P//////A/D///////////////////8PAPwBAIADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4/////////////38BAAAAAAAAAAAAAAAAAAAAwP9/AAAAfgC4wP//////A/D///////////////////8/AvADAOADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4/////////////38AAAAAAAAAAAAAAAAAAAAAwP8fAAAMeAA4gP//////H/D///////////////////9/H+AHAPIDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADw//////////////8AAAAAAAAAAAAAAAAAAAAAAPgPwPs/AAAwgP/f//////7/////////////////////B/AHAP4DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADw//////////////8AAAAAAAAAAAAAAAAAAAAAADAA/v8fAAAAABgO////////////////////////////A+AHAP8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg//////////////8AAAAAAAAAAAAAAAAAAAAAADDA//8/AAAAAAAA////////////////////////////AOAHAP8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA//////////////8AAAAAAAAAAAAAAAAAAAAAAPDz//8/AACAHwAM//////////////////////////9/AOAD/v8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA/////////////38AAAAAAAAAAAAAAAAAAAAAAPj///8fAAAAAAAG//////////////////////////9/AOAA/z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v///////////x8AAAAAAAAAAAAAAAAAAAAAAPz///8PAAAAAACA////////////////////////////AQDA0wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+P///////////wcAAAAAAAAAAAAAAAAAAAAAAP7///8/AAAAAACA////////////////////////////AQAgngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4P///////////wMAAAAAAAAAAAAAAAAAAAAAgP////8/AAAAAADA////////////////////////////AQD4BgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP///////////wAAAAAAAAAAAAAAAAAAAAAAwP//////BwAMAADA////////////////////////////AwD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP//////////fwAAAAAAAAAAAAAAAAAAAAAA4P//////fwA/AADA////////////////////////////BwBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwPv/////////PwAAAAAAAAAAAAAAAAAAAAAA4P//////fwD/AwDg////////////////////////////DwBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgOP/////////HwAAAAAAAAAAAAAAAAAAAAAA8P///////wH/f/Dg////////////////////////////DwAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMf/////////HwAAAAAAAAAAAAAAAAAAAAAA4P///////w//////////////////////////////////BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMf//////x/wHwAAAAAAAAAAAAAAAAAAAAAA4P//////////////////////////////////////////BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIb/////3x8gPgAAAAAAAAAAAAAAAAAAAAAA4P//////////////////4P//////////////////////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIz/////AwwAPAAAAAAAAAAAAAAAAAAAAAAA8P/////////////f////4P//////////////////////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABj/////AQAAfAAAAAAAAAAAAAAAAAAAAAAA/P/////////////d////wf//////////////////////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADD+//9/AAAAeAAAAAAAAAAAAAAAAAAAAAAA/v/////////////7////gf//////////////////////BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHz4//8/AAAAfAAAAAAAAAAAAAAAAAAAAADA//////////////+H////A///////////////////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHj4//8fAAAA+AAAAAAAAAAAAAAAAAAAAADg//////////////+H////B/z/////////////////////AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAODx//8fAAAA+AwAAAAAAAAAAAAAAAAAAADg//////////////8P////D3j8////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDh//8fAAAA8CAAAAAAAAAAAAAAAAAAAAD4//////////////8P/v//DwD9////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADh//8/AAAA4AAAAAAAAAAAAAAAAAAAAAD4//////////////8f/v//TwD5//////////////////9/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACD//8fAAAAQAAAAAAAAAAAAAAAAAAAAAD8//////////////8f/P//X8AB/uH///////////////8/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//8fAAAAABgAAAAAAAAAAAAAAAAAAAD8//////////////8//P//f+ABAMD///////////////8/DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO/v8fAAAAABAAAAAAAAAAAAAAAAAAAAD+//////////////9/+P////ADAID///////////////8PBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAY/P8fAAAAABAAAAAAAAAAAAAAAAAAAAD///////////////9/4P////8PAAD///////////////8HBwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ+P8PAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////9/4P////8/AAD8//////////////8BBwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P8PAAAA/wEAAAAAAAAAAAAAAAAAAID/////////////////wP////9/AAD4/////5///////38AAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4P8PAACA8Q8AAAAAAAAAAAAAAAAAAID/////////////////wf//////AAD4/////x///////wcAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4P8fAAAAAB8AAAAAAAAAAAAAAAAAAMD/////////////////w/////9/AAD4/////wP//////wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4P8fAOADAHgAAAAAAAAAAAAAAAAAAMD/////////////////w/////8/AADw////PwD///9/EAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAA4P8/APgDAPABAAAAAAAAAAAAAAAAAMD/////////////////g/////8fAAAA/P//PwD+//8/GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4P8/APgBAOAPAAAAAAAAAAAAAAAAAID/////////////////A/////8PAAAA/P//HwD+//8fAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAA4P9/APgBAADgBgAAAAAAAAAAAAAAAID/////////////////A/7///8HAAAA/P//BwD4//8PPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAwP//APwBAADAPwAAAAAAAAAAAAAAAID/////////////////B/z///8PAAAA/P//AwD4//8HHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//Af8BAACAfwAAAAAAAAAAAAAAAAD/////////////////B/z///8DAAAA/P//AQDw//8PHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP7/9/8AAHj4SxwAAAAAAAAAAAAAAAD/////////////////D/j///8BAAAA/P//AADg//8PAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD///8AACAAAAAAAAAAAAAAAAAAAAD/////////////////H/D//38AAAAA/P9/AADg//8fAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD//38AAAAAAAAAAAAAAAAAAAAAAID/////////////////P+D//38AAAAA+P8fAADg//8/AAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//38AAAAAAAAAAAAAAAAAAAAAAID/////////////////P+D//wcAAAAA+P8PAADg+/9/AAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4/38AAAAAAAAAAAAAAAAAAAAAAID/////////////////P8D//wEAAAAA+P8HAADw+P//AAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA4H//AAAAAAAAAAAAAAAAAAAAAID/////////////////f+D//wAAAAAA+P8BAABA+P//AQAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP//AQAAAAAAAAAAAAAAAAAAAMD//////////////////8D/fwAAAAAA8P8AAAAA+P//AwAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgP//AQAAAAAAAAAAAAAAAAAAAOD//////////////////8P/BwAAAAAA4P8AAAAA8P//AwAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AwAAAAAAAAAAAAAAAAAAAMD//////////////////8f/AwAAAAAA4P8AAAAA8P//AwAALgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/AQAAAAAAAAAAAAAAAAAAAMD//////////////////49/AAAAAAAA4P8AAAAA8P//BwAA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD+AQAAAAAAAAAAAAAAAAAAAMD//////////////////98HAAAAAAAAwP8BAAAA4Pz/BwAAxgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+AQAAAAAAAAAAAAAAAAAAAMD//////////////////78DAAAAAAAAwP8AAAAA4Pz/BwAAhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8AQAAAQAAAAAAAAAAAAAAAID//////////////////38AAAAAAAAAwP8AAAAA4OD/AwAABAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AQCAGQAAAAAAAAAAAAAAAID//////////////////z8AIAAAAAAAgP8AAAAA4MD/AwAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAADweAAAAAAAAAAAAAAAAAD+/////////////////38APwAAAAAAAP8AAAAAYMD/AQAAMAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAQD+/wAgAAAAAAAAAAAAAAD8///////////////////wPwAAAAAAAP8AAAAAYID/AABA0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAQD+/p83AAAAAAAAAAAAAAD4////////////////////PwAAAAAAAH8AAAAAYAA+AABAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgBwD+/P8fAAAAAAAAAAAAAADw////////////////////HwAAAAAAAD4AAAAAIAAcAAAgYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADw///P8/AAAAAAAAAAAAAADg////////////////////HwAAAAAAAD4DAAAAIAAMAAAQAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/pn///9/AAAAAAAAAAAAAADA////////////////////HwAAAAAAAA4DAAAA8AAEAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAePD/////AQAAAAAAAAAAAADA////////////////////DwAAAAAAAIgHAAAA8AEAAAAAwB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4Pj/////AwAAAAAAAAAAAADA////////////////////DwAAAAAAAAAHAAAAwAEAAAAA8B8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQPD/////BwAAAAAAAAAAAACA////////////////////BwAAAAAAAAAHAAAAgAEAAAAAEB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOD/////DwAAAAAAAAAAAAAA/v//////////////////BwAAAAAAAAAHAAAAAAcAAAAGABcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOD/////HwAAAAAAAAAAAAAA/P//H/7/////////////AwAAAAAAAAAHAAAAAA8AAAAGAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOD//////w8AAAAAAAAAAAAA8P//Afz/////////////AwAAAAAAAAAAAAAAAB4AAAAfAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOD//////38AAAAAAAAAAAAA4P9/APz/////////////AQAAAAAAAAAAAACABz8AAMA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOD///////8AAAAAAAAAAAAAwAcAAPj/////////////AAAAAAAAAAAAAACAD34AAOAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOD///////8BAAAAAAAAAAAAAAAAAAD8////////////AAAAAAAAAAAAAAAAH34AAPAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD///////8DAAAAAAAAAAAAAAAAAAD4//////////9/AAAAAAAAAAAAAAAAPnwAAPgHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOD///////8DAAAAAAAAAAAAAAAAAAD4//////////8/AAAAAAAAAAAAAAAAfHgAAPwHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD///////8DAAAAAAAAAAAAAAAAAAD4//////////8fAAAAAAAAAAAAAAAA+HgAgP8HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPj///////8HAAAAAAAAAAAAAAAAAAD4//////////8PAAAAAAAAAAAAAAAA8PEAgP8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPj///////8PAAAAAAAAAAAAAAAAAAD4//////////8DAAAAAAAAAAAAAAAA4M8AyP8PAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz///////8PAAAAAAAAAAAAAAAAAAD4//////////8BAAAAAAAAAAAAAAAAwJ8A/P8fAIIBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////////8PAAAAAAAAAAAAAAAAAAD4/////////38AAAAAAAAAAAAAAAAAwD8A/P8P/4EBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////////8HAAAAAAAAAAAAAAAAAAD4/////////z8AAAAAAAAAAAAAAAAAwH8A/P8HAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgP////////9/AAAAAAAAAAAAAAAAAAD8/////////x8AAAAAAAAAAAAAAAAAgH8A/P+HAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgP////////9/AwAAAAAAAAAAAAAAAAD8/////////w8AAAAAAAAAAAAAAAAAAH8A+P+HYQCBDwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP//////////HwAAAAAAAAAAAAAAAAD8/////////w8AAAAAAAAAAAAAAAAAAP4B+P+DHwDADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP//////////fwAAAAAAAAAAAAAAAAD8/////////wcAAAAAAAAAAAAAAAAAAP4B8P+BDwAADxgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP//////////fwAAAAAAAAAAAAAAAAD4/////////wMAAAAAAAAAAAAAAAAAAPwD8P/BDwAAGH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///////////w8AAAAAAAAAAAAAAADw/////////wAAAAAAAAAAAAAAAAAAAPgP8P/BDQAAH/8HAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////////////8BAAAAAAAAAAAAAADg/////////wAAAAAAAAAAAAAAAAAAAPAPAPvBHTAf/v8fAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgP////////////8HAAAAAAAAAAAAAADA/////////wAAAAAAAAAAAAAAAAAAAOAPAOCAHSAg9P//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP////////////8PAAAAAAAAAAAAAACA////////fwAAAAAAAAAAAAAAAAAAAOAPAACAOQAAwP//A4ADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4P////////////8fAAAAAAAAAAAAAACA////////PwAAAAAAAAAAAAAAAAAAAIAPAACAKQAAAP7/B4ABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP//////////////AQAAAAAAAAAAAAAA////////PwAAAAAAAAAAAAAAAAAAAAAPAACAIQAAAPj/D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP//////////////AwAAAAAAAAAAAAAA////////PwAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAPD/H34gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP//////////////AwAAAAAAAAAAAAAA////////PwAAAAAAAAAAAAAAAAAAAADwAAAAAAAAEOD/fxhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgP//////////////AwAAAAAAAAAAAAAA/v//////fwAAAAAAAAAAAAAAAAAAAAD44QAAAAAAEOD/PwCAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP7/////////////AwAAAAAAAAAAAAAA/P//////fwAAAAAAAAAAAAAAAAAAAADg/wMAAAAAAOD/PwAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP7/////////////AwAAAAAAAAAAAAAA/P//////PwAAAAAAAAAAAAAAAAAAAAAA+R8AAAAAAPD/fQAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/////////////AwAAAAAAAAAAAAAA/P//////PwAAAAAAAAAAAAAAAAAAAAAAgH8AIAAAADh/8AAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/////////////AwAAAAAAAAAAAAAA/P//////fwAAAAAAAAAAAAAAAAAAAAAAAAA8DzwAAAB+4AEAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPj/////////////AQAAAAAAAAAAAAAA/P//////fwAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAgwAcAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPj/////////////AQAAAAAAAAAAAAAA/P///////wAAAAAAAAAAAAAAAAAAAAAAAACAgQMAAAAAgA8AAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/////////////AAAAAAAAAAAAAAAA+P///////wAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD///////////8/AAAAAAAAAAAAAAAA+P///////wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOD///////////8/AAAAAAAAAAAAAAAA+P///////wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOD///////////8fAAAAAAAAAAAAAAAA+P///////wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD///////////8PAAAAAAAAAAAAAAAA+P///////wEABAAAAAAAAAAAAAAAAAAAAAAAAABA/wMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD///////////8PAAAAAAAAAAAAAAAA/P///////wEABAAAAAAAAAAAAAAAAAAAAAAAAADg/wNwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAID///////////8HAAAAAAAAAAAAAAAA/v///////wEADgAAAAAAAAAAAAAAAAAAAAAAAADg/wF4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAID///////////8DAAAAAAAAAAAAAAAA/v///////wEADgAAAAAAAAAAAAAAAAAAAAAAAADw/wB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////8DAAAAAAAAAAAAAAAA/////////wEADwAAAAAAAAAAAAAAAAAAAAAAAPj4/wD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////8DAAAAAAAAAAAAAAAA/////////wOADwAAAAAAAAAAAAAAAAAAAAAAAPz4fwD4AwAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+//////////8DAAAAAAAAAAAAAAAA/////////wHAHwAAAAAAAAAAAAAAAAAAAAAAAP7//wD4BwAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4//////////8DAAAAAAAAAAAAAAAA/////////wHgFwAAAAAAAAAAAAAAAAAAAAAAAP7//wP4BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg//////////8DAAAAAAAAAAAAAACA/////////wD+DwAAAAAAAAAAAAAAAAAAAAAAgP7//wf4BwAAAABAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA//////////8DAAAAAAAAAAAAAACA////////fwD+DwAAAAAAAAAAAAAAAAAAAAAAoP///w/8BwAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v////////8DAAAAAAAAAAAAAACA////////DwD/BwAAAAAAAAAAAAAAAAAAAAAA4P///z/8DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v////////8DAAAAAAAAAAAAAAAA////////AwD/BwAAAAAAAAAAAAAAAAAAAAAA4P//////DwAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+P////////8BAAAAAAAAAAAAAAAA////////AQD/BwAAAAAAAAAAAAAAAAAAAAAA8P//////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+P////////8BAAAAAAAAAAAAAAAA/v//////AAD/AwAAAAAAAAAAAAAAAAAAAAAA+P//////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P////////8BAAAAAAAAAAAAAAAA/v////9/AAD+AwAAAAAAAAAAAAAAAAAAAAAA+P//////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P////////8AAAAAAAAAAAAAAAAA/P////8/AAD+AwAAAAAAAAAAAAAAAAAAAAAA/v///////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P///////38AAAAAAAAAAAAAAAAA/P////8fAAD+AQAAAAAAAAAAAAAAAAAAAADA/////////wEAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P///////38AAAAAAAAAAAAAAAAA+P////8/AAD/AQAAAAAAAAAAAAAAAAAAAAD+/////////wMAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P///////z8AAAAAAAAAAAAAAAAA+P////8/AID/AQAAAAAAAAAAAAAAAAAAAID//////////wcAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P///////z8AAAAAAAAAAAAAAAAA8P////9/AID/AAAAAAAAAAAAAAAAAAAAAMD//////////wcAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P///////x8AAAAAAAAAAAAAAAAA4P////9/AID/AAAAAAAAAAAAAAAAAAAAAOD//////////wcAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+P///////w8AAAAAAAAAAAAAAAAA4P////9/AID/AAAAAAAAAAAAAAAAAAAAAPD//////////z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+P///////wAAAAAAAAAAAAAAAAAA4P////9/AIB/AAAAAAAAAAAAAAAAAAAAAPD//////////z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+P//////HwAAAAAAAAAAAAAAAAAA4P////9/AIB/AAAAAAAAAAAAAAAAAAAAAPj//////////z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+P//////BwAAAAAAAAAAAAAAAAAA4P////9/AIB/AAAAAAAAAAAAAAAAAAAAAPj///////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+P//////AQAAAAAAAAAAAAAAAAAA4P////8fAAA/AAAAAAAAAAAAAAAAAAAAAPj///////////8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+P//////AAAAAAAAAAAAAAAAAAAA4P////8HAAAOAAAAAAAAAAAAAAAAAAAAAPD///////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+P////9/AAAAAAAAAAAAAAAAAAAAwP////8BAAAAAAAAAAAAAAAAAAAAAAAAAPD///////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////9/AAAAAAAAAAAAAAAAAAAAwP////8DAAAAAAAAAAAAAAAAAAAAAAAAAPj///////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////9/AAAAAAAAAAAAAAAAAAAAwP////8DAAAAAAAAAAAAAAAAAAAAAAAAAPj///////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////9/AAAAAAAAAAAAAAAAAAAAgP////8BAAAAAAAAAAAAAAAAAAAAAAAAAPD///////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////9/AAAAAAAAAAAAAAAAAAAAgP////8BAAAAAAAAAAAAAAAAAAAAAAAAAPD///////////8HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////9/AAAAAAAAAAAAAAAAAAAAAP////8BAAAAAAAAAAAAAAAAAAAAAAAAAOD///////////8HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v////8/AAAAAAAAAAAAAAAAAAAAAP7///8AAAAAAAAAAAAAAAAAAAAAAAAAAOD///////////8HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v////8fAAAAAAAAAAAAAAAAAAAAAP7//38AAAAAAAAAAAAAAAAAAAAAAAAAAMD///////////8HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v////8PAAAAAAAAAAAAAAAAAAAAAPz//z8AAAAAAAAAAAAAAAAAAAAAAAAAAMD///////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v////8PAAAAAAAAAAAAAAAAAAAAAPj//x8AAAAAAAAAAAAAAAAAAAAAAAAAAMD///////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v////8HAAAAAAAAAAAAAAAAAAAAAPj//x8AAAAAAAAAAAAAAAAAAAAAAAAAAMD///////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v////8DAAAAAAAAAAAAAAAAAAAAAPD//w8AAAAAAAAAAAAAAAAAAAAAAAAAAID///////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v////8BAAAAAAAAAAAAAAAAAAAAAPD//wcAAAAAAAAAAAAAAAAAAAAAAAAAAID///8D//////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v///38AAAAAAAAAAAAAAAAAAAAAAPD//wMAAAAAAAAAAAAAAAAAAAAAAAAAAAD//y8A+P////8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v///38AAAAAAAAAAAAAAAAAAAAAAPD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAID//wMA8P////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v///z8AAAAAAAAAAAAAAAAAAAAAAPD/fwAAAAAAAAAAAAAAAAAAAAAAAAAAAID//wAA4Pf//38AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////x8AAAAAAAAAAAAAAAAAAAAAAPD/DwAAAAAAAAAAAAAAAAAAAAAAAAAAAMD//wAAwPP//38AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////9x8AAAAAAAAAAAAAAAAAAAAAAOAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMB/AAAAwPn//z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////jwcAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfAAAAgOj//z8AAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOD//x8AAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD//x8AAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAID//w8AAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//w8AAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//w8AAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+/wcAAAAAAOARAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4fQAAAAAAAOAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg////AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAOAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA//8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg//8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg//8HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADw//8HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAMIBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADw/z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AEAAAAAAOsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADw/z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/AEAAAAAgA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQ/38BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAgA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQ//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAwAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQ/z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAA8AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADI/x8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4/x8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4/wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4/wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8/wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8/wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4/x8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8/w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+/w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+/wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+/wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+/wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+fwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8PwAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8PwDADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8fwBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwdwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQ+wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABg+wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA/wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/j8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8DAAAAAAAAAAAAAPgDgB8AAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP8HAAAAAAAAgAEAAP4P8P8D8P/9/wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v8fAAAAAAAg/v9//v////9/////////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADw////gw8AAAD8////////////////////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////8DAID//////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4APj///////8HAOD//////////////////////38wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAnv8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8B/////////8HAPD/////////////////////////AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAnv8HAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD/3/////////8HwP//////////////////////////fwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAvv8HAAAAAAAAAAAAAAAAAAAAAMAPvv8HAPz///////////8A+P///////////////////////////wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/8PAAAAAAAAAAAAAAAAAAAAAP6f//////////////////8D/P////////////////////////////8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwf/4fAAAAAAAAAAAAAAAAAB54/P////////////////////8B////////////////////////////////BwAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAD8f/wfAAAAAAAAAAAAAAAA/P////////////////////////+A////////////////////////////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAPB/AAAAAAA4H/w/AAAAAAAAAAAAAAAA///////////////////////////3////////////////////////////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAACAAAAAAAP8/AAAAAAAAAAAAAADg////////////////////////////////////////////////////////////HwAAAAAAAAAAAAAAAAAAAAAAAAAAAP4P4PAfgAAA/v9/AAAAAAAAAAAAAAD+////////////////////////////////////////////////////////////DwAAAAAAAAAAAAAAAAAAAGD4AwAAAPz/////73/4//8/AAAAAAAAAAAAAID/////////////////////////////////////////////////////////////AQAAAAAAAAAAAAAAAAAAAAAA/D8AAMD///////////8fAAAAAAAAAAAAAAD+//////////////////////////////////////////////////////////8/AAAAAAAAAAAAAAAAAOD///////8PAID///////////8BAAAAAAAAAAAAAID///////////////////////////////////////////////////////////8HAAAAAAAAAAAAAAAA+P///////////7///////////38AAAAAAAAAAAAAAPD///////////////////////////////////////////////////////////8BAAAAAAAAAAAAAAD4/////////////////////////wMAAAAAAAAAAAAAgP////////////////////////////////////////////////////////////8AAAAAAAAAAAAAAADw////////////////////////DwAAAAAAAAAAAAAA/////////////////////////////////////////////////////////////38AAAAAAAAAAAAAAAD//////////////////////z8AAAAAAAAAAAAAAMD//////////////////////////////////////////////////////////////38AAAAAAAAAAAA4H/j///////////////////////8BAAAAAAAAAAAAAPj///////////////////////////////////////////////////////////////8AAAAAAAAAAADw//////////////////////////8PAAAAAAAAAAAAwP////////////////////////////////////////////////////////////////8AAAAAAAAAAADg/////////////////////////z8AAAAAAADAfwAA/v////////////////////////////////////////////////////////////////8HAAAAAAAAAP4A/////////////////////////w8AAAAAAADw/wEA//////////////////////////////////////////////////////////////////8/AAAAAAAAAPgBAP///////////////////////w8AAAAAAAD4/wEA/////////////////////////////////////////////////////////////////wcAAAAAAAAAAAAAAAD+/////////////////////38AAABAAAD+/wEAAOD//////////////////////////////////////////////////////////////wMAAAAA////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////';
@@ -929,7 +977,8 @@ window.DR=(()=>{
   let tool='none',pend=null,mouse=null,sel=-1,drag=null;
   const FIB=[0,.236,.382,.5,.618,.786,1],FC=['#9e9e9e','#ef5350','#ff9800','#4caf50','#26c6da','#42a5f5','#9e9e9e'];
   const ov=$('dov'),g=ov.getContext('2d');
-  const store=()=>{S.draw=S.draw||{};return S.draw[tf]=S.draw[tf]||[]};
+  const dkey=()=>(isBTC()?'':SYMB+':')+tf;
+  const store=()=>{S.draw=S.draw||{};const k=dkey();return S.draw[k]=S.draw[k]||[]};
   const hint=t=>{$('dhint').textContent=t;$('dhint').classList.toggle('show',!!t)};
   const X=t=>chart.timeScale().timeToCoordinate(t),Y=p=>candle.priceToCoordinate(p);
   const toPt=(x,y)=>{const lg=chart.timeScale().coordinateToLogical(x);if(lg==null||!bars.length)return null;
@@ -1041,7 +1090,7 @@ window.DR=(()=>{
   document.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>setTool(b.dataset.dt===tool?'none':b.dataset.dt));
   document.querySelector('[data-dact="undo"]').onclick=()=>{store().pop();sel=-1;save()};
   const delSel=()=>{if(sel<0||!store()[sel])return false;store().splice(sel,1);sel=-1;save();hint('');return true};
-  document.querySelector('[data-dact="clear"]').onclick=()=>{if(delSel())return;if(store().length&&confirm('이 시간봉의 그림을 모두 지울까요?')){S.draw[tf]=[];save()}};
+  document.querySelector('[data-dact="clear"]').onclick=()=>{if(delSel())return;if(store().length&&confirm('이 시간봉의 그림을 모두 지울까요?')){S.draw[dkey()]=[];save()}};
   addEventListener('keydown',e=>{
     if(e.key==='Escape'){setTool('none');sel=-1;hint('')}
     if((e.key==='Delete'||e.key==='Backspace')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&delSel())e.preventDefault();
@@ -1177,10 +1226,28 @@ const HY=(()=>{
   return{setActive:v=>{if(v&&!inited){inited=true;setMode(mode);setInterval(()=>{if(!$('hypeCard').classList.contains('hide'))refresh()},5*60*1000)}}};
 })();
 
+/* ---------- 코인 시세 목록 ---------- */
+const CP={};
+function renderCoins(){
+  $('coinList').innerHTML=COINS.map(c=>{const x=CP[c],ch=x&&x.o?(x.c/x.o-1)*100:null;
+    return `<button class="crow${c===SYMB?' on':''}" data-coin="${c}"><b>${c}</b><span class="cp">${x?pf(x.c):'—'}</span><span class="cc ${ch==null?'':ch>=0?'up':'dn'}">${ch==null?'—':(ch>=0?'+':'')+ch.toFixed(2)+'%'}</span></button>`}).join('');
+}
+async function coinInit(){
+  try{const r=await bget('/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(COINS.map(c=>c+'USDT'))));
+    r.forEach(t=>{const c=t.symbol.replace(/USDT$/,'');CP[c]={c:+t.lastPrice,o:+t.openPrice}});renderCoins()}catch(e){}
+  let cw;const go=()=>{cw=new WebSocket('wss://stream.binance.com:9443/stream?streams='+COINS.map(c=>c.toLowerCase()+'usdt@miniTicker').join('/'));
+    cw.onmessage=ev=>{try{const d=JSON.parse(ev.data).data;CP[d.s.replace(/USDT$/,'')]={c:+d.c,o:+d.o}}catch(e){}};cw.onclose=()=>setTimeout(go,5000)};go();
+  setInterval(renderCoins,1000);
+}
+function symUI(){coinAna(SYMB);renderX();renderAna();$('symTag').textContent=SYMB+'/USDT';$('vuB').textContent=SYMB+' 수량';renderCoins();
+  $('maCard').classList.toggle('hide',S.view!=='chart');$('hlCard').classList.toggle('hide',S.view!=='chart'||!S.hl||!isBTC())}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-coin]');if(!b)return;
+  const c=b.dataset.coin;if(c!==SYMB){SYMB=c;S.sym=c;save();bars=[];if(window.DR)DR.redraw();drawLines()}setView('chart');load();symUI()});
+
 function setView(v){
   if(!['map','chart','hype'].includes(v))v='map';S.view=v;save();
   $('chartCard').classList.toggle('hide',v!=='chart');$('mapCard').classList.toggle('hide',v!=='map');$('hypeCard').classList.toggle('hide',v!=='hype');
-  $('maCard').classList.toggle('hide',v!=='chart');$('hlCard').classList.toggle('hide',v!=='chart'||!S.hl);
+  $('maCard').classList.toggle('hide',v!=='chart');$('hlCard').classList.toggle('hide',v!=='chart'||!S.hl||!isBTC());
   FM.setActive(v==='map');HY.setActive(v==='hype');
   document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('on',b.dataset.view===v);b.setAttribute('aria-selected',b.dataset.view===v)});
 }
@@ -1214,15 +1281,12 @@ document.addEventListener('click',e=>{
   if(b){document.querySelectorAll('[data-tf]').forEach(x=>x.classList.toggle('on',x===b));tf=b.dataset.tf;load()}
 });
 $('addLvl').onclick=()=>{S.lvls.push({n:'새 레벨',p:last?Math.round(last*.9/100)*100:50000,on:true});save();renderEditors();drawLines()};
-$('addHold').onclick=()=>{S.holds.push({p:last?Math.round(last):0,q:0});save();renderEditors()};
 $('tHL').classList.toggle('on',S.hl);$('tSig').classList.toggle('on',S.sig);
-$('tHL').onclick=()=>{S.hl=!S.hl;$('tHL').classList.toggle('on',S.hl);save();drawHL();$('hlCard').classList.toggle('hide',S.view!=='chart'||!S.hl)};
+$('tHL').onclick=()=>{S.hl=!S.hl;$('tHL').classList.toggle('on',S.hl);save();drawHL();$('hlCard').classList.toggle('hide',S.view!=='chart'||!S.hl||!isBTC())};
 $('tX').classList.toggle('on',S.xs!==false);
 $('tX').onclick=()=>{S.xs=!S.xs;$('tX').classList.toggle('on',S.xs);save();drawMarkers()};
 $('tSig').onclick=()=>{S.sig=!S.sig;$('tSig').classList.toggle('on',S.sig);save();drawMarkers()};
 ['buyTh','sellTh'].forEach(id=>{$(id).value=S[id];$(id).onchange=()=>{S[id]=+$(id).value;save();drawRsi();render()}});
-$('notif').onclick=async()=>{if(!('Notification'in window))return $('notif').textContent='지원 안 됨';const p=await Notification.requestPermission();$('notif').textContent=p==='granted'?'알림 켜짐 ✓':'알림 거부됨'};
-if('Notification'in window&&Notification.permission==='granted')$('notif').textContent='알림 켜짐 ✓';
 
 $('tgTok').value=S.tg.token;$('tgChat').value=S.tg.chat;if(S.tg.on.x==null)S.tg.on.x=true;if(S.tg.on.hl3==null)S.tg.on.hl3=true;if(S.xs==null)S.xs=true;
 $('tgTok').onchange=()=>{S.tg.token=$('tgTok').value.trim();save()};
@@ -1232,7 +1296,7 @@ $('tgTest').onclick=()=>{S.tg.token=$('tgTok').value.trim();S.tg.chat=$('tgChat'
   $('tgTest').textContent=tgSend('✅ BTC RADAR 테스트 메시지'+(last?` · 현재가 $${fmt(last)}`:''))?'전송함 — 텔레그램 확인':'토큰·Chat ID 입력 필요';
   setTimeout(()=>$('tgTest').textContent='테스트 전송',3000)};
 
-renderEditors();renderX();renderAna();load();longTerm();upbit();
+renderEditors();renderX();renderAna();renderCoins();coinInit();load();longTerm();upbit();
 setInterval(longTerm,30*60*1000);
 setInterval(refreshTail,5*60*1000);
 }

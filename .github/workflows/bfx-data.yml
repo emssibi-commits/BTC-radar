@@ -1,1 +1,46 @@
-
+name: Bitfinex 롱숏 데이터
+ 
+on:
+  schedule:
+    - cron: '17 * * * *'   # 매시 17분
+  workflow_dispatch:
+ 
+permissions:
+  contents: write
+ 
+concurrency:
+  group: bfx-data
+  cancel-in-progress: false
+ 
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 이전 데이터 가져오기
+        run: |
+          git fetch origin data || true
+          git show origin/data:bfx.json > /tmp/bfx.json 2>/dev/null || echo '{}' > /tmp/bfx.json
+      - name: Bitfinex에서 받기
+        run: node scripts/bfx-data.mjs /tmp/bfx.json
+      - name: data 브랜치에 저장
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git rev-parse --verify -q origin/data >/dev/null; then
+            git checkout -B data origin/data
+          else
+            git checkout --orphan data
+            git rm -rf -q . || true
+            git clean -fdq
+          fi
+          cp /tmp/bfx.json bfx.json
+          git add bfx.json
+          git diff --cached --quiet || { git commit -q -m "Bitfinex 데이터 갱신"; git push origin data; }
+ 

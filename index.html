@@ -197,6 +197,16 @@ input{background:#0d1017;color:var(--ink);border:1px solid var(--line);border-ra
 .crow .cc.up{background:rgba(38,166,154,.15)}.crow .cc.dn{background:rgba(239,83,80,.15)}
 .lvcard summary{cursor:pointer;list-style:none;font-size:14px;color:var(--mute);font-weight:600}.lvcard summary::-webkit-details-marker{display:none}
 .lvcard .arw{display:inline-block;transition:transform .2s;color:var(--btc)}.lvcard[open] .arw{transform:rotate(90deg)}
+.cmpg{display:grid;gap:8px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.cmpg.v{grid-template-columns:minmax(0,1fr)}
+.cmpp{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#131722}
+.cmpp .ph{display:flex;align-items:center;gap:6px;padding:5px 8px;border-bottom:1px solid var(--line);background:var(--panel)}
+.cmpp .ph{flex-wrap:wrap}.cmpp .ph i{width:12px;height:12px;border-radius:50%;flex:none}.cmpp .ph i:not(:first-child){margin-left:10px}
+.cmpg.o{grid-template-columns:minmax(0,1fr)}
+.cmpp select{font-weight:700;padding:3px 6px}
+.cmpp .bd{height:clamp(420px,calc(100vh - 260px),900px)}
+.cmpg.v .bd{height:clamp(190px,calc((100vh - 150px) / var(--n) - 48px),600px)}
+@media(max-width:700px){.cmpg{grid-template-columns:minmax(0,1fr)}.cmpp .bd,.cmpg.v .bd{height:340px}}
 .tvbar button{min-height:28px;padding:3px 10px;font-size:12px}
 #tvw{height:clamp(420px,calc(100vh - 230px),900px);border-radius:8px;overflow:hidden;background:#131722}
 .symtag{font:700 13px "JetBrains Mono",monospace;color:var(--btc);padding:3px 9px;border:1px solid var(--btc);border-radius:6px;margin-right:4px}
@@ -288,10 +298,22 @@ select{background:#0d1017;color:var(--ink);border:1px solid var(--line);border-r
       <div class="hide" id="tvWrap">
         <div class="bar tvbar"><span class="symtag" id="tvTag">USDT.D</span>
           <button data-tv="CRYPTOCAP:USDT.D">USDT.D</button><button data-tv="CRYPTOCAP:TOTAL3">TOTAL3</button>
-          <button data-tv="CRYPTOCAP:TOTAL2">TOTAL2</button><button data-tv="CRYPTOCAP:BTC.D">BTC.D</button>
-          <span style="flex:1"></span><span class="note" style="margin:0" id="tvMaNote"></span><button id="tvBack">← 코인 차트로</button></div>
+          <button data-tv="CRYPTOCAP:TOTAL2">TOTAL2</button><button data-tv="CRYPTOCAP:BTC.D">BTC.D</button><button data-tv="PEPPERSTONE:USDX" title="달러 지수 (Pepperstone)">USDX</button>
+          <span style="flex:1"></span><span class="note" style="margin:0" id="tvMaNote"></span><button data-cmpopen>▦ 차트 비교</button><button id="tvBack">← 코인 차트로</button></div>
         <div id="tvw"><div class="note" style="padding:20px">TradingView 차트 불러오는 중…</div></div>
-        <div class="note">TradingView 차트(CRYPTOCAP 지수)를 그대로 불러온 화면입니다. 차트 안 왼쪽 도구로 선을 그리고, 위쪽 메뉴에서 시간봉·지표를 바꿀 수 있습니다. 그림과 지표는 이 화면을 닫으면 초기화됩니다.</div>
+        <div class="note">TradingView 차트를 그대로 불러온 화면입니다. 차트 안 왼쪽 도구로 선을 그리고, 위쪽 메뉴에서 시간봉·지표를 바꿀 수 있습니다. 그림과 지표는 이 화면을 닫으면 초기화됩니다.</div>
+      </div>
+      <div class="hide" id="cmpWrap">
+        <div class="bar tvbar"><span class="symtag">차트 비교</span>
+          <button data-cmp="n:2">2개</button><button data-cmp="n:3">3개</button>
+          <span class="lab">배치</span><button data-cmp="dir:h">좌우</button><button data-cmp="dir:v">위아래</button><button data-cmp="dir:o" title="한 차트 안에 선으로 겹쳐서 모양 비교">겹쳐 보기</button><button data-cmp="sync:t" id="cmpSync" title="켜짐: 커서·확대·스크롤이 모든 차트에서 함께 움직임 / 꺼짐: 차트마다 따로 (RSI·EMA를 모든 차트에 표시)">🔗 커서 연동</button>
+          <span class="lab">시간봉</span><button data-cmp="itv:15">15분</button><button data-cmp="itv:60">1시간</button><button data-cmp="itv:240">4시간</button><button data-cmp="itv:D">일봉</button><button data-cmp="itv:W">주봉</button><button data-cmp="itv:M">월봉</button>
+          <span id="cmpInd"><span class="lab">지표</span> <button data-cmp="ema:t">EMA 5·20·60·120</button> <button data-cmp="rsi:t">RSI</button></span>
+          <span style="flex:1"></span><button id="cmpBack">← 코인 차트로</button></div>
+        <div class="cmpg" id="cmpg"></div>
+        <div class="note hide" id="cmpNoteO">선 모양을 비교하는 화면입니다. 종목마다 가격 단위가 달라 <b>파란 선은 왼쪽이나 오른쪽의 별도 눈금</b>을 쓰고, 3개일 때 <b>주황·빨간 선은 같은 % 눈금</b>(화면 왼쪽 끝 대비 변동률)을 씁니다. 선끼리 만나는 지점 자체에는 의미가 없으니 방향과 흐름만 비교하세요. 색은 움직임이 작은 지수(USDX 등)가 납작해지지 않도록 자동으로 정해집니다.</div>
+        <div class="note hide" id="cmpNoteV">커서·확대·스크롤이 위아래 차트에서 함께 움직입니다. 차트 사이 경계선을 끌면 높이를 바꿀 수 있습니다. <b>EMA·RSI는 맨 위 종목에만</b> 표시됩니다. 모든 차트에서 보려면 '커서 연동'을 끄세요(이때 커서는 따로 움직입니다).</div>
+        <div class="note" id="cmpNote">각 차트 위 목록에서 종목을 고르세요. 시간봉은 모든 차트에 함께 적용되고, 고른 종목·배치는 이 브라우저에 저장됩니다. 확대·스크롤·십자선은 차트마다 따로 움직입니다. 차트 안에서 직접 바꾼 종목이나 그린 선은 저장되지 않습니다.</div>
       </div>
       <div id="lwWrap">
       <div class="bar" id="tfs"><span class="symtag" id="symTag">BTC/USDT</span>
@@ -303,6 +325,7 @@ select{background:#0d1017;color:var(--ink);border:1px solid var(--line);border-r
         <button id="tX" class="on" title="일봉 MA5×MA60 · 주봉 MA5×MA20 교차">MA 교차</button>
         <button id="tPh" title="추세 국면 신호: 주봉(대세상승·하락시작·60주 이탈) / 일봉(RSI 매집·200일 이탈)">국면 신호</button>
         <button id="tLog" title="가격 눈금: 꺼짐=일정 간격(선형), 켜짐=로그">로그 눈금</button>
+        <button data-cmpopen title="차트 2~3개를 한 화면에서 비교">▦ 차트 비교</button>
         <button id="tvOpen" title="지금 코인·시간봉·켜둔 MA 그대로 TradingView 차트로 열기">TradingView로 보기</button>
       </div>
       <div class="bar" id="maBar"></div>
@@ -379,7 +402,7 @@ select{background:#0d1017;color:var(--ink);border:1px solid var(--line);border-r
       <summary><span class="arw">▸</span> 코인 시세 <span id="coinPeek" class="mline"></span> <span class="note" style="margin:0">· 눌러서 펼치기</span></summary>
       <div class="chd" style="margin-top:10px"><span>코인</span><span>현재가 (USDT)</span><span>24시간</span></div>
       <div id="coinList"></div>
-      <div class="note" style="margin-top:4px">* USDT.D·TOTAL3의 24시간 변동은 BTC·ETH 등락과 전체 시총 변동으로 계산한 추정치입니다. 누르면 TradingView 차트가 열립니다.</div>
+      <div class="note" style="margin-top:4px">* USDT.D·TOTAL3는 TradingView처럼 TradingView 목록 기준 시총 상위 125개 코인만 합산한 값입니다. 데이터 출처가 달라 TradingView와 조금 다를 수 있습니다. 변동률은 24시간 전 대비이고, TradingView 일봉은 오전 9시(한국시간) 대비입니다. 누르면 TradingView 차트가 열립니다. USDX(달러 지수)는 6개 통화 환율로 계산한 값이라 TradingView(Pepperstone) 시세와 조금 다를 수 있고, 변동률은 직전 유럽중앙은행 고시환율 대비입니다.</div>
     </details>
     <details class="card lvcard" id="lvCard">
       <summary><span class="arw">▸</span> 하방 레벨 <span class="note" style="margin:0">· 눈 버튼으로 차트에 표시 (BTC 차트)</span></summary>
@@ -1778,22 +1801,50 @@ const HY=(()=>{
 
 /* ---------- 코인 시세 목록 ---------- */
 const CP={},GM={};
-/* USDT.D·TOTAL3: CoinGecko 전체 시가총액·점유율로 계산. 24시간 변동은 BTC·ETH 등락과 전체 시총 변동으로 추정 */
+/* USDT.D·TOTAL3: TradingView(CRYPTOCAP)처럼 TradingView 목록에 있는 코인 중 시총 상위 125개만 합산. 24시간 변동은 코인별 실제 시총 변화(발행·소각 포함)로 계산.
+   순위가 없는 항목(stETH·WBTC 등 예치·래핑 토큰)은 원본과 중복 집계되므로 제외 */
+const TOPN=125;
+/* TradingView 코인 스크리너 목록에 없는 코인·토큰화 펀드 (2026-12-24 상위 100개와 비교). 목록이 바뀌면 여기에 CoinGecko id를 추가·삭제 */
+const TVEX=new Set(('figure-heloc usds whitebit hashnote-usyc spiko-amundi-overnight-swap-fund-eur blackrock-usd-institutional-digital-liquidity-fund ondo-us-dollar-yield falcon-finance open-usd bfusd usdgo htx-dao rain bitway sofiusd '+
+  'superstate-short-duration-us-government-securities-fund-ustb societe-generale-forge-eurcv gho janus-henderson-anemoy-aaa-clo-fund pearl-2 usual-usd beldex eutbl hash-2 derive ape-and-pepe kinesis-gold adi-token ousg safo apxusd onyc '+
+  'btse-token midas-fasanara-global-open tradable-na-rent-financing-platform-sstn grass frax usa').split(' '));
+function calcGlobal(list){
+  const top=list.filter(c=>c.market_cap_rank!=null&&!TVEX.has(c.id)&&+c.market_cap>0).sort((a,b)=>b.market_cap-a.market_cap).slice(0,TOPN);
+  const get=id=>top.find(c=>c.id===id),btc=get('bitcoin'),eth=get('ethereum'),usdt=get('tether');
+  if(top.length<TOPN||!btc||!eth||!usdt)return null;
+  const now=c=>+c.market_cap,prev=c=>now(c)-(+c.market_cap_change_24h||0),sum=f=>top.reduce((a,c)=>a+f(c),0);
+  const tot=sum(now),totP=sum(prev),t3=tot-now(btc)-now(eth),t3p=totP-prev(btc)-prev(eth),d=now(usdt)/tot*100,dp=prev(usdt)/totP*100;
+  return{usdtD:d,usdtDc:dp>0?(d/dp-1)*100:null,t3,t3c:t3p>0?(t3/t3p-1)*100:null};
+}
 async function fetchGlobal(){
-  try{const r=await fetch('https://api.coingecko.com/api/v3/global');if(!r.ok)return;const d=(await r.json()).data;
-    const tot=+d.total_market_cap.usd,pc=d.market_cap_percentage,tc=+d.market_cap_change_percentage_24h_usd/100,totP=tot/(1+tc);
-    const ch=c=>CP[c]&&CP[c].o?CP[c].c/CP[c].o-1:0,bc=tot*pc.btc/100,ec=tot*pc.eth/100;
-    GM.t3=tot-bc-ec;const t3p=totP-bc/(1+ch('BTC'))-ec/(1+ch('ETH'));GM.t3c=t3p>0?(GM.t3/t3p-1)*100:null;
-    GM.usdtD=+pc.usdt;GM.usdtDc=(totP/tot-1)*100;renderCoins();
+  try{const r=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1');if(!r.ok)return;
+    const g=calcGlobal(await r.json());if(g){Object.assign(GM,g);renderCoins()}
   }catch(e){}
+}
+/* USDX(달러 지수) = 50.14348112 × EURUSD^-0.576 × USDJPY^0.136 × GBPUSD^-0.119 × USDCAD^0.091 × USDSEK^0.042 × USDCHF^0.036.
+   아래는 모두 '1달러당 외화'(USDEUR 등)로 바꿔 쓴 식. 현재값은 Coinbase 환율, 비교 기준은 직전 유럽중앙은행 고시환율 */
+const DXW={EUR:.576,JPY:.136,GBP:.119,CAD:.091,SEK:.042,CHF:.036};
+const dxyOf=r=>{let v=50.14348112;for(const k in DXW){const x=+(r||{})[k];if(!(x>0))return null;v*=x**DXW[k]}return v};
+let ecb=null,ecbAt=0;
+async function fetchUsdx(){
+  const J=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+  let live=null;try{live=dxyOf((await J('https://api.coinbase.com/v2/exchange-rates?currency=USD')).data.rates)}catch(e){}
+  if(Date.now()-ecbAt>36e5)try{
+    const from=new Date(Date.now()-14*864e5).toISOString().slice(0,10),j=await J(`https://api.frankfurter.dev/v1/${from}..?base=USD&symbols=${Object.keys(DXW).join(',')}`);
+    const a=Object.keys(j.rates).sort().map(d=>({d,v:dxyOf(j.rates[d])})).filter(x=>x.v);if(a.length){ecb=a;ecbAt=Date.now()}
+  }catch(e){}
+  const today=new Date().toISOString().slice(0,10),prior=(ecb||[]).filter(x=>x.d<today);
+  const v=live??ecb?.at(-1)?.v,ref=live!=null?prior.at(-1)?.v:ecb?.at(-2)?.v;
+  if(v==null)return;
+  GM.usdx=v;GM.usdxLive=live!=null;GM.usdxC=ref?(v/ref-1)*100:null;renderCoins();
 }
 function renderCoins(){
   {const x=CP[SYMB],ch=x&&x.o?(x.c/x.o-1)*100:null;$('coinPeek').innerHTML=x?`${SYMB} <b>${pf(x.c)}</b> <span class="${ch>=0?'up':'dn'}">${ch==null?'':(ch>=0?'+':'')+ch.toFixed(2)+'%'}</span>`:''}
   $('coinList').innerHTML=COINS.map(c=>{const x=CP[c],ch=x&&x.o?(x.c/x.o-1)*100:null;
     return `<button class="crow${c===SYMB&&!TVSYM?' on':''}" data-coin="${c}"><b>${c}</b><span class="cp">${x?pf(x.c):'—'}</span><span class="cc ${ch==null?'':ch>=0?'up':'dn'}">${ch==null?'—':(ch>=0?'+':'')+ch.toFixed(2)+'%'}</span></button>`}).join('')+
-    `<div class="chd" style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px"><span>시장 지표 (CoinGecko)</span><span></span><span>24시간*</span></div>`+
-    [['USDT.D',GM.usdtD,GM.usdtDc,v=>v.toFixed(2)+'%','USDT 시가총액 ÷ 전체 코인 시가총액'],['TOTAL3',GM.t3,GM.t3c,v=>'$'+big(v),'전체 시가총액 − BTC − ETH']].map(([n,v,c,f,tip])=>
-      `<button class="crow idx${TVSYM==='CRYPTOCAP:'+n?' on':''}" data-tvrow="CRYPTOCAP:${n}" title="${tip} · 누르면 TradingView 차트"><b>${n}</b><span class="cp">${v==null?'—':f(v)}</span><span class="cc ${c==null?'':c>=0?'up':'dn'}">${c==null?'—':(c>=0?'+':'')+c.toFixed(2)+'%'}</span></button>`).join('');
+    `<div class="chd" style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px"><span>시장 지표</span><span></span><span>24시간*</span></div>`+
+    [['USDT.D',GM.usdtD,GM.usdtDc,v=>v.toFixed(2)+'%','USDT 시가총액 ÷ 상위 125개 코인 시가총액'],['TOTAL3',GM.t3,GM.t3c,v=>'$'+big(v),'상위 125개 시가총액 − BTC − ETH'],['USDX',GM.usdx,GM.usdxC,v=>v.toFixed(2),'달러 지수'+(GM.usdxLive?'':' (유럽중앙은행 고시환율 기준)'),'PEPPERSTONE:USDX']].map(([n,v,c,f,tip,sy='CRYPTOCAP:'+n])=>
+      `<button class="crow idx${TVSYM===sy?' on':''}" data-tvrow="${sy}" title="${tip} · 누르면 TradingView 차트"><b>${n}</b><span class="cp">${v==null?'—':f(v)}</span><span class="cc ${c==null?'':c>=0?'up':'dn'}">${c==null?'—':(c>=0?'+':'')+c.toFixed(2)+'%'}</span></button>`).join('');
 }
 async function coinInit(){
   try{const r=await bget('/api/v3/ticker/24hr?symbols='+encodeURIComponent(JSON.stringify(COINS.map(c=>c+'USDT'))));
@@ -1802,6 +1853,7 @@ async function coinInit(){
     cw.onmessage=ev=>{try{const d=JSON.parse(ev.data).data;CP[d.s.replace(/USDT$/,'')]={c:+d.c,o:+d.o}}catch(e){}};cw.onclose=()=>setTimeout(go,5000)};go();
   setInterval(renderCoins,1000);
   setTimeout(fetchGlobal,1500);setInterval(fetchGlobal,120000);
+  fetchUsdx();setInterval(fetchUsdx,60000);
 }
 function symUI(){coinAna(SYMB);renderX();renderAna();$('symTag').textContent=SYMB+'/USDT';$('vuB').textContent=SYMB+' 수량';renderCoins();
   $('maCard').classList.toggle('hide',S.view!=='chart'||!!TVSYM);$('hlCard').classList.toggle('hide',S.view!=='chart'||!S.hl||!isBTC())}
@@ -1814,7 +1866,7 @@ function tvScript(){
 }
 async function showTV(sym,itv,studies){
   TVSYM=sym;setView('chart');
-  $('lwWrap').classList.add('hide');$('tvWrap').classList.remove('hide');$('maCard').classList.add('hide');$('hlCard').classList.add('hide');
+  closeCmp();$('lwWrap').classList.add('hide');$('tvWrap').classList.remove('hide');$('maCard').classList.add('hide');$('hlCard').classList.add('hide');
   $('tvTag').textContent=sym.split(':')[1];$('tvMaNote').textContent=studies?'MA '+studies.filter(x=>x.inputs).map(x=>x.inputs.length).join('·')+' 적용':'';document.querySelectorAll('[data-tv]').forEach(b=>b.classList.toggle('on',b.dataset.tv===sym));renderCoins();
   try{await tvScript();if(TVSYM!==sym)return;$('tvw').innerHTML='';
     new TradingView.widget({container_id:'tvw',symbol:sym,interval:itv||S.tvItv||'D',timezone:'Asia/Seoul',theme:'dark',style:'1',locale:'kr',
@@ -1822,15 +1874,60 @@ async function showTV(sym,itv,studies){
       studies:studies||['RSI@tv-basicstudies','MASimple@tv-basicstudies']});
   }catch(e){$('tvw').innerHTML='<div class="note err" style="padding:20px">TradingView에 연결하지 못했습니다. 인터넷 연결이나 광고 차단 프로그램을 확인하세요.</div>'}
 }
-function hideTV(){if(!TVSYM)return;TVSYM=null;$('tvWrap').classList.add('hide');$('lwWrap').classList.remove('hide');renderCoins();
+function hideTV(){if(!TVSYM)return;TVSYM=null;closeCmp();$('tvWrap').classList.add('hide');$('lwWrap').classList.remove('hide');renderCoins();
   $('maCard').classList.toggle('hide',S.view!=='chart');$('hlCard').classList.toggle('hide',S.view!=='chart'||!S.hl||!isBTC())}
 document.addEventListener('click',e=>{const r=e.target.closest('[data-tvrow],[data-tv]');if(r)showTV(r.dataset.tvrow||r.dataset.tv)});
 $('tvBack').onclick=hideTV;
+/* ---------- 차트 비교 (2~3개) ---------- */
+const CMPD={n:2,dir:'h',sync:true,itv:'D',ema:false,rsi:false,syms:['BINANCE:BTCUSDT','PEPPERSTONE:USDX','CRYPTOCAP:USDT.D']};
+const cmpS=()=>S.cmp=Object.assign({},CMPD,S.cmp||{});
+const CMPL=[['시장 지표',[['PEPPERSTONE:USDX','USDX 달러 지수'],['CAPITALCOM:DXY','DXY 달러 지수 (Capital.com)'],['CRYPTOCAP:USDT.D','USDT.D'],['CRYPTOCAP:BTC.D','BTC.D'],['CRYPTOCAP:TOTAL','TOTAL'],['CRYPTOCAP:TOTAL2','TOTAL2'],['CRYPTOCAP:TOTAL3','TOTAL3']]],
+  ['코인',COINS.map(c=>[`BINANCE:${c}USDT`,c+'/USDT'])]];
+function closeCmp(){$('cmpWrap').classList.add('hide');$('cmpg').innerHTML=''}   // 숨길 때 비워서 실시간 연결도 끊음
+function paintCmp(){const C=cmpS();
+  document.querySelectorAll('[data-cmp]').forEach(b=>{const[k,v]=b.dataset.cmp.split(':');b.classList.toggle('on',v==='t'?!!C[k]:String(C[k])===v)});
+  const o=C.dir==='o',sv=C.dir==='v'&&C.sync;$('cmpg').classList.toggle('v',C.dir==='v'&&!sv);$('cmpg').classList.toggle('o',o||sv);$('cmpSync').classList.toggle('hide',C.dir!=='v');$('cmpNoteV').classList.toggle('hide',!sv);$('cmpInd').classList.toggle('hide',o);$('cmpNoteO').classList.toggle('hide',!o);$('cmpNote').classList.toggle('hide',o||sv);$('cmpg').style.setProperty('--n',C.n)}
+const cmpSel=(C,i)=>`<select data-cmpsym="${i}" aria-label="${i+1}번 차트 종목">${CMPL.map(([g,l])=>`<optgroup label="${g}">${l.map(([v,t])=>`<option value="${v}"${v===C.syms[i]?' selected':''}>${t}</option>`).join('')}</optgroup>`).join('')}</select>`;
+/* 겹쳐 보기: 위젯이 종목별 색 지정을 지원하지 않아 기본 차트(주황)·Overlay(파랑, 별도 눈금)·Compare(빨강, 기본 차트와 같은 % 눈금) 세 방식으로 나눠 색을 구분.
+   변동폭이 작은 종목일수록 별도 눈금이 필요하므로 아래 순서로 파란 선을 고름 */
+const CMPOWN=['PEPPERSTONE:USDX','CAPITALCOM:DXY','CRYPTOCAP:BTC.D','CRYPTOCAP:USDT.D'],CMPC=['#ff9800','#3179f5','#ff3d00'];
+function cmpRoles(C){const ix=[...Array(C.n).keys()],own=CMPOWN.map(s=>ix.find(i=>C.syms[i]===s)).find(i=>i!=null)??1,rest=ix.filter(i=>i!==own);return[rest[0],own,rest[1]]}   // [주황, 파랑, 빨강]
+const cmpOne=C=>C.dir==='o'||C.dir==='v'&&C.sync;   // 위젯 하나에 모든 종목을 넣는 배치. 커서 연동은 한 위젯 안의 칸(NewPane)끼리만 가능
+async function cmpPane(i){
+  const bd=$('cmpb'+i);if(!bd)return;const id='cmpw'+i;
+  bd.innerHTML='<div class="note" style="padding:20px">TradingView 차트 불러오는 중…</div>';
+  try{await tvScript()}catch(e){tvLoading=null;if(bd.isConnected)bd.innerHTML='<div class="note err" style="padding:20px">TradingView에 연결하지 못했습니다. 인터넷 연결이나 광고 차단 프로그램을 확인하세요.</div>';return}
+  if(!bd.isConnected)return;const C=cmpS(),ov=C.dir==='o',sv=C.dir==='v'&&C.sync;
+  bd.innerHTML=`<div id="${id}" style="height:100%"></div>`;
+  const[m,o,c]=ov?cmpRoles(C):[i];
+  new TradingView.widget({container_id:id,symbol:C.syms[m],interval:C.itv,timezone:'Asia/Seoul',theme:'dark',style:ov?'2':'1',locale:'kr',autosize:true,toolbar_bg:'#131722',
+    hide_side_toolbar:true,allow_symbol_change:true,save_image:false,
+    ...(ov?{allow_symbol_change:false,hide_volume:true,
+      overrides:{'mainSeriesProperties.lineStyle.color':CMPC[0],'mainSeriesProperties.lineStyle.colorType':'solid','mainSeriesProperties.lineStyle.linewidth':2},
+      compareSymbols:[{symbol:C.syms[o],position:'NewPriceScale'}]}:{}),
+    ...(sv?{allow_symbol_change:false,hide_volume:true,studies_overrides:{'overlay.style':1},
+      compareSymbols:C.syms.slice(1,C.n).reverse().map(symbol=>({symbol,position:'NewPane'}))}:{}),   // 새 칸은 맨 위 차트 바로 아래에 끼워지므로 역순으로 추가
+    studies:ov?(c==null?[]:[{id:'Compare@tv-basicstudies',inputs:{source:'close',symbol:C.syms[c]},overlay:true}]):[...(C.ema?[5,20,60,120].map(n=>({id:'MAExp@tv-basicstudies',inputs:{length:n}})):[]),...(C.rsi?[{id:'RSI@tv-basicstudies'}]:[])]});
+}
+function buildCmp(){const C=cmpS();paintCmp();
+  if(cmpOne(C)){const R=C.dir==='o'?cmpRoles(C):null;
+    $('cmpg').innerHTML=`<div class="cmpp"><div class="ph">${Array.from({length:C.n},(_,i)=>`${R?`<i style="background:${CMPC[R.indexOf(i)]}"></i>`:`<span class="lab">${i+1}</span>`}${cmpSel(C,i)}`).join('')}</div><div class="bd" id="cmpb0"></div></div>`;cmpPane(0);return}
+  $('cmpg').innerHTML=Array.from({length:C.n},(_,i)=>`<div class="cmpp"><div class="ph">${cmpSel(C,i)}</div><div class="bd" id="cmpb${i}"></div></div>`).join('');
+  for(let i=0;i<C.n;i++)cmpPane(i)}
+function openCmp(){TVSYM='CMP';setView('chart');$('tvw').innerHTML='';
+  ['lwWrap','tvWrap','maCard','hlCard'].forEach(x=>$(x).classList.add('hide'));$('cmpWrap').classList.remove('hide');renderCoins();buildCmp()}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-cmpopen]')){openCmp();return}
+  const b=e.target.closest('[data-cmp]');if(!b)return;const C=cmpS(),[k,v]=b.dataset.cmp.split(':');let re=true;
+  if(v==='t')C[k]=!C[k];else{const nv=k==='n'?+v:v;if(C[k]===nv)return;const one=cmpOne(C);C[k]=nv;re=k!=='dir'||one||cmpOne(C)}
+  save();if(re)buildCmp();else paintCmp()});   // 좌우↔위아래만 바꿀 때는 차트를 다시 불러오지 않음
+document.addEventListener('change',e=>{const i=e.target.dataset.cmpsym;if(i==null)return;const C=cmpS();C.syms=[...C.syms];C.syms[i]=e.target.value;save();if(cmpOne(C))buildCmp();else cmpPane(+i)});
+$('cmpBack').onclick=hideTV;
 /* 지금 보는 코인을 TradingView로: 시간봉과 켜둔 MA를 그대로 넘김 */
 $('tvOpen').onclick=()=>{
   const ITV={'15m':'15','1h':'60','4h':'240','1d':'D','1w':'W','1M':'M','1y':'12M'},md=maMode(),on=S[MAST[md]]||{};
   const lens=MAS[md].map(m=>m.n).filter(n=>on[n]);
-  const studies=['RSI@tv-basicstudies',...lens.map(n=>({id:'MASimple@tv-basicstudies',inputs:{length:n}}))];
+  const studies=[{id:'RSI@tv-basicstudies'},...lens.map(n=>({id:'MASimple@tv-basicstudies',inputs:{length:n}}))];
   showTV(`BINANCE:${SYMB}USDT`,ITV[tf],studies);
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-coin]');if(!b)return;hideTV();
